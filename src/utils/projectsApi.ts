@@ -110,6 +110,19 @@ export function getInvite(inviteToken: string, token: string | null) {
   return apiFetch<ProjectInvite>(`/project/invite/get?${query.toString()}`, { token })
 }
 
+/** Load the signed-in user's pending project invitations. */
+export async function listInvites(token: string | null): Promise<ProjectInvite[]> {
+  const data = await apiFetch<unknown>('/project/invite/get', { token })
+  if (Array.isArray(data)) return data as ProjectInvite[]
+  if (data && typeof data === 'object') {
+    const record = data as Record<string, unknown>
+    for (const key of ['invitations', 'invites', 'items', 'data']) {
+      if (Array.isArray(record[key])) return record[key] as ProjectInvite[]
+    }
+  }
+  return []
+}
+
 /** How the invitee responds to an invitation (the `status` query param). */
 export type InviteResponse = 'accept' | 'reject'
 

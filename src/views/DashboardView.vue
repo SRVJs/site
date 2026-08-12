@@ -12,10 +12,11 @@ import { useAppFonts } from '@/composables/useAppFonts'
 import {
   PROJECT_VISIBILITIES,
   type Project,
+  type ProjectInvite,
   type ProjectMember,
   type ProjectVisibility,
 } from '@/types/project'
-import type { InviteRole } from '@/utils/projectsApi'
+import { listInvites, type InviteRole } from '@/utils/projectsApi'
 
 useSeo({ title: 'Your projects | SRVJ', path: '/el/projects', noindex: true })
 useAppFonts()
@@ -26,6 +27,7 @@ const projects = useProjectsStore()
 const { isAuthenticated, user } = storeToRefs(auth)
 const { projects: list, loading, error, pagination, search } = storeToRefs(projects)
 const { init: initDarkMode, setForcedTheme } = useDarkMode()
+const invitations = ref<ProjectInvite[]>([])
 
 // Bound to the search box; debounced into the store so each keystroke doesn't fire a request.
 const searchInput = ref('')
@@ -72,7 +74,19 @@ const VISIBILITY_ICON: Record<ProjectVisibility, string> = {
 }
 
 async function loadIfReady() {
-  if (isAuthenticated.value) await projects.fetchProjects()
+  if (!isAuthenticated.value) {
+    invitations.value = []
+    return
+  }
+  await Promise.all([projects.fetchProjects(), loadInvitations()])
+}
+
+async function loadInvitations() {
+  try {
+    invitations.value = await listInvites(auth.token)
+  } catch {
+    invitations.value = []
+  }
 }
 
 onMounted(async () => {
@@ -185,6 +199,22 @@ function formatDate(value: string): string {
   const d = new Date(value)
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString()
 }
+
+function inviteHref(invite: ProjectInvite): string | null {
+  const candidate = invite.inviteUrl || invite.acceptUrl
+  if (candidate) {
+    try {
+      const url = new URL(candidate, 'https://srvj.local')
+      if (/^\/app\/invite(?:\/|$)/.test(url.pathname)) {
+        return `${url.pathname}${url.search}${url.hash}`
+      }
+    } catch {
+      // Fall through to the token-based route.
+    }
+  }
+  const token = invite.inviteToken || invite.token
+  return token ? `/app/invite/${encodeURIComponent(token)}` : null
+}
 </script>
 
 <template>
@@ -231,6 +261,63 @@ function formatDate(value: string): string {
             New project
           </button>
         </div>
+
+        <!-- Incoming invitations: omitted completely when the array is empty. -->
+        <section v-if="invitations.length" class="mb-6" aria-labelledby="invitations-heading">
+          <div class="mb-3 flex items-center gap-2">
+            <h2 id="invitations-heading" class="text-lg font-semibold">Project invitations</h2>
+            <span
+              class="inline-flex min-w-5 items-center justify-center rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-xs font-semibold text-indigo-300"
+            >
+              {{ invitations.length }}
+            </span>
+          </div>
+
+          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <li
+              v-for="(invite, index) in invitations"
+              :key="invite.id ?? invite.acceptUrl ?? `${invite.boardName}-${index}`"
+              class="flex flex-col rounded-xl border border-indigo-400/25 bg-indigo-500/8 p-4 shadow-sm"
+            >
+              <div class="flex items-start gap-3">
+                <div
+                  class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-xl text-indigo-300"
+                >
+                  <span class="i-mdi-account-multiple-plus-outline" aria-hidden="true" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="truncate text-sm font-semibold text-slate-100">
+                    {{ invite.boardName || 'Project invitation' }}
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-sm text-slate-400">
+                    {{ invite.inviterName || 'A project owner' }} invited you to collaborate
+                    <template v-if="invite.workspaceName"> in {{ invite.workspaceName }}</template>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                  <span class="rounded-full bg-indigo-500/15 px-2 py-1 text-indigo-300">
+                    {{ invite.role }}
+                  </span>
+                  <span v-if="invite.expiresIn" class="rounded-full bg-slate-700 px-2 py-1 text-slate-300">
+                    Expires in {{ invite.expiresIn }}
+                  </span>
+                </div>
+                <RouterLink
+                  v-if="inviteHref(invite)"
+                  :to="inviteHref(invite) || ''"
+                  class="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                >
+                  Review invite
+                  <span class="i-mdi-arrow-right" aria-hidden="true" />
+                </RouterLink>
+                <span v-else class="text-right text-xs text-slate-500">Check your email to respond</span>
+              </div>
+            </li>
+          </ul>
+        </section>
 
         <!-- Search -->
         <div class="relative mb-6 max-w-5xl">

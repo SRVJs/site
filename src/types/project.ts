@@ -51,6 +51,13 @@ export interface ProjectMember {
  * expires. Accepting POSTs back to {@link acceptUrl} (or the accept endpoint).
  */
 export interface ProjectInvite {
+  /** Stable identifier when the endpoint returns a list of pending invites. */
+  id?: string | number
+  /** Signed invite token when included in the authenticated list response. */
+  token?: string
+  inviteToken?: string
+  /** Frontend invitation URL when supplied separately from `acceptUrl`. */
+  inviteUrl?: string
   /** The invitee — the email/name the invite was addressed to. */
   firstName: string
   /** Display name of the person who sent the invite (the project owner). */
