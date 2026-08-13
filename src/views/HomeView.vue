@@ -229,32 +229,7 @@ onBeforeUnmount(() => {
       <div
         style="position: relative; max-width: 880px; margin: 0 auto; text-align: center"
       >
-        <div
-          style="
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            padding: 7px 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 13px;
-            font-weight: 500;
-            color: #c7c7d1;
-            margin-bottom: 28px;
-          "
-        >
-          <span
-            style="
-              width: 7px;
-              height: 7px;
-              border-radius: 50%;
-              background: #818cf8;
-              box-shadow: 0 0 10px #818cf8;
-            "
-          ></span>
-          Free forever · Works offline
-        </div>
+
         <h1
           class="lp-display"
           style="
@@ -276,40 +251,6 @@ onBeforeUnmount(() => {
             >you think</span
           >
         </h1>
-        <p
-          style="
-            font-size: clamp(16px, 2vw, 20px);
-            line-height: 1.55;
-            color: #a3a3b0;
-            max-width: 600px;
-            margin: 0 auto 38px;
-          "
-        >
-          {{ SITE_DESCRIPTION }}
-        </p>
-        <div
-          style="
-            display: flex;
-            gap: 14px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-          "
-        >
-          <button
-            type="button"
-            class="lp-btn lp-btn--primary lp-btn--lg"
-            @click="authOpen = true"
-          >
-            Get started
-          </button>
-          <RouterLink to="/app/demo" class="lp-btn lp-btn--ghost lp-btn--lg"
-            >Try demo</RouterLink
-          >
-        </div>
-        <p style="font-size: 13px; color: #6b6b7a">
-          No credit card. No download. Just open and go.
-        </p>
       </div>
 
       <!-- canvas preview window -->
