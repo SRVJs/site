@@ -3,7 +3,7 @@ import { ApiError } from '@/utils/api'
 import * as projectsApi from '@/utils/projectsApi'
 import { PROJECTS_PAGE_LIMIT } from '@/utils/projectsApi'
 import { useAuthStore } from './auth'
-import type { Pagination, Project, ProjectPayload } from '@/types/project'
+import type { Pagination, Project, ProjectCursor, ProjectPayload } from '@/types/project'
 
 interface ProjectsState {
   /** The current page of the signed-in user's projects (dashboard list). */
@@ -12,8 +12,10 @@ interface ProjectsState {
   loading: boolean
   /** Last human-readable error, or `null`. */
   error: string | null
-  /** Current page (1-based) requested from the server. */
-  page: number
+  /** Cursor used to request the currently displayed project page. */
+  cursor: ProjectCursor | null
+  /** Previously visited cursors, used to support backward navigation. */
+  cursorHistory: Array<ProjectCursor | null>
   /** Current search term filtering the list (empty = no filter). */
   search: string
   /** Server pagination metadata for the loaded page, or `null` before first load. */
@@ -38,10 +40,16 @@ export const useProjectsStore = defineStore('projects', {
     projects: [],
     loading: false,
     error: null,
-    page: 1,
+    cursor: null,
+    cursorHistory: [],
     search: '',
     pagination: null,
   }),
+
+  getters: {
+    currentPage: (state) => state.cursorHistory.length + 1,
+    hasPreviousPage: (state) => state.cursorHistory.length > 0,
+  },
 
   actions: {
     /** Token of the signed-in user (or `null`), used for every request. */
@@ -49,23 +57,22 @@ export const useProjectsStore = defineStore('projects', {
       return useAuthStore().token
     },
 
-    /** Load the current page of projects (filtered by {@link search}). */
+    /** Load the current cursor page of projects (filtered by {@link search}). */
     async fetchProjects() {
       this.loading = true
       this.error = null
       try {
         const result = await projectsApi.listProjects(this.token(), {
-          page: this.page,
+          cursor: this.cursor,
           limit: PROJECTS_PAGE_LIMIT,
           search: this.search,
         })
         this.projects = result.projects
         this.pagination = result.pagination
-        // Clamp to the last page if the requested one no longer exists (e.g. the
-        // total shrank), then reload that page.
-        const totalPages = result.pagination?.totalPages
-        if (totalPages && this.page > totalPages) {
-          this.page = totalPages
+        // If a mutation removes the last item on this cursor page, fall back to
+        // the preceding cursor rather than leaving the dashboard empty.
+        if (this.projects.length === 0 && this.cursor !== null && this.cursorHistory.length > 0) {
+          this.cursor = this.cursorHistory.pop() ?? null
           await this.fetchProjects()
         }
       } catch (error) {
@@ -75,20 +82,29 @@ export const useProjectsStore = defineStore('projects', {
       }
     },
 
-    /** Apply a search term, reset to the first page, and reload. */
+    /** Apply a search term, reset cursor navigation, and reload. */
     async setSearch(search: string) {
       const next = search.trim()
       if (next === this.search) return
       this.search = next
-      this.page = 1
+      this.cursor = null
+      this.cursorHistory = []
       await this.fetchProjects()
     },
 
-    /** Jump to a page (clamped to ≥ 1) and reload. */
-    async goToPage(page: number) {
-      const next = Math.max(1, Math.trunc(page))
-      if (next === this.page) return
-      this.page = next
+    /** Follow the next cursor returned with the current page. */
+    async goToNextPage() {
+      const nextCursor = this.pagination?.nextCursor
+      if (nextCursor == null || this.loading) return
+      this.cursorHistory.push(this.cursor)
+      this.cursor = nextCursor
+      await this.fetchProjects()
+    },
+
+    /** Return to the cursor used for the preceding page. */
+    async goToPreviousPage() {
+      if (this.cursorHistory.length === 0 || this.loading) return
+      this.cursor = this.cursorHistory.pop() ?? null
       await this.fetchProjects()
     },
 

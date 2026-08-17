@@ -25,7 +25,15 @@ const router = useRouter()
 const auth = useAuthStore()
 const projects = useProjectsStore()
 const { isAuthenticated, user } = storeToRefs(auth)
-const { projects: list, loading, error, pagination, search } = storeToRefs(projects)
+const {
+  projects: list,
+  loading,
+  error,
+  pagination,
+  search,
+  currentPage,
+  hasPreviousPage,
+} = storeToRefs(projects)
 const { init: initDarkMode, setForcedTheme } = useDarkMode()
 const invitations = ref<ProjectInvite[]>([])
 
@@ -450,21 +458,21 @@ function inviteHref(invite: ProjectInvite): string | null {
         >
           <button
             type="button"
-            :disabled="!pagination.hasPrevPage || loading"
+            :disabled="!hasPreviousPage || loading"
             class="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            @click="projects.goToPage(pagination.page - 1)"
+            @click="projects.goToPreviousPage()"
           >
             <span class="i-mdi-chevron-left" aria-hidden="true" />
             Previous
           </button>
           <span class="text-slate-500 dark:text-slate-400">
-            Page {{ pagination.page }} of {{ pagination.totalPages }}
+            Page {{ currentPage }} of {{ pagination.totalPages }}
           </span>
           <button
             type="button"
-            :disabled="!pagination.hasNextPage || loading"
+            :disabled="pagination.nextCursor == null || loading"
             class="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            @click="projects.goToPage(pagination.page + 1)"
+            @click="projects.goToNextPage()"
           >
             Next
             <span class="i-mdi-chevron-right" aria-hidden="true" />

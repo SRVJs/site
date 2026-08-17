@@ -98,17 +98,19 @@ export interface ProjectPayload {
   visibility: ProjectVisibility
 }
 
+/** A project-list cursor as returned by the backend. */
+export type ProjectCursor = string | number
+
 /**
- * List-pagination metadata returned alongside `data` by the paged `/project`
- * endpoint (sibling of `data` in the envelope, not nested inside it).
+ * Cursor-pagination metadata normalized from the paged `/project` response.
+ * The backend currently returns the next cursor in its legacy `page` field;
+ * the API client exposes it here with its actual meaning.
  */
 export interface Pagination {
-  page: number
+  nextCursor: ProjectCursor | null
   limit: number
   total: number
   totalPages: number
-  hasNextPage: boolean
-  hasPrevPage: boolean
 }
 
 /** Body for saving a project's canvas (the editor autosaves this). */

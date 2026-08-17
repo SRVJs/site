@@ -3,6 +3,7 @@ import type {
   Diagram,
   Pagination,
   Project,
+  ProjectCursor,
   ProjectInvite,
   ProjectPayload,
   ProjectRole,
@@ -14,7 +15,7 @@ export const PROJECTS_PAGE_LIMIT = 9
 
 /** Query params for the paged project list. */
 export interface ProjectListParams {
-  page?: number
+  cursor?: ProjectCursor | null
   limit?: number
   search?: string
 }
@@ -23,6 +24,14 @@ export interface ProjectListParams {
 export interface ProjectListResult {
   projects: Project[]
   pagination: Pagination | null
+}
+
+/** Raw pagination shape returned by the backend. `page` is the next cursor. */
+interface ProjectPaginationResponse {
+  page?: ProjectCursor | null
+  limit: number
+  total: number
+  totalPages: number
 }
 
 /**
@@ -34,16 +43,24 @@ export async function listProjects(
   params: ProjectListParams = {},
 ): Promise<ProjectListResult> {
   const query = new URLSearchParams({
-    page: String(params.page ?? 1),
     limit: String(params.limit ?? PROJECTS_PAGE_LIMIT),
   })
+  if (params.cursor != null) query.set('cursor', String(params.cursor))
   const search = params.search?.trim()
   if (search) query.set('search', search)
 
   const envelope = await apiFetchEnvelope<Project[]>(`/project?${query.toString()}`, { token })
+  const pagination = envelope.pagination as ProjectPaginationResponse | undefined
   return {
     projects: envelope.data ?? [],
-    pagination: (envelope.pagination as Pagination | undefined) ?? null,
+    pagination: pagination
+      ? {
+          nextCursor: pagination.page ?? null,
+          limit: pagination.limit,
+          total: pagination.total,
+          totalPages: pagination.totalPages,
+        }
+      : null,
   }
 }
 
