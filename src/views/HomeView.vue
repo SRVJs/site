@@ -7,7 +7,6 @@ import NavBar from "@/components/navBar.vue";
 import { useSeo } from "@/composables/useSeo";
 import { useAuthStore } from "@/stores/auth";
 import { useGoogleAuth } from "@/composables/useGoogleAuth";
-import { SITE_DESCRIPTION } from "@/utils/constants";
 
 useSeo({ title: "SRVJ | Free Online Diagram Editor & Whiteboard", path: "/" });
 
