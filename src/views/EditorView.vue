@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import ClientOnly from '@/components/ClientOnly.vue'
 import DiagramToolbar from '@/components/DiagramToolbar.vue'
@@ -29,14 +29,16 @@ const diagramId = computed(() => {
 })
 
 // Persistence paths, chosen at mount:
-//  • live collab — a real-time Yjs session (Hocuspocus) is the *only* writer of
-//    a backend diagram; the REST `PATCH /diagram/:id` autosave is never used.
-//  • REST read   — when collab isn't configured, the diagram still loads (GET)
-//    but is read-only (no autosave).
-//  • local-only  — signed out / no id, persisted to localStorage.
+//  • backend diagram — fetch the initial snapshot with `GET /diagram/:id`,
+//    then join Yjs for live updates. Yjs is the only writer; REST autosave is
+//    never started.
+//  • local-only — signed out / no id, persisted to localStorage.
 const localPersistence = useDiagramPersistence()
 const sync = useDiagramSync(() => diagramId.value)
 const collab = useDiagramCollab(() => diagramId.value)
+// Delay mounting the canvas (which starts cursor presence) until the initial
+// REST read has finished, so no CRDT connection can precede the API request.
+const boardReady = ref(!diagramId.value)
 
 const { init: initDarkMode } = useDarkMode()
 const { init: initSketchMode } = useSketchMode()
@@ -56,12 +58,14 @@ onMounted(async () => {
   await auth.init()
 
   if (diagramId.value && auth.token) {
-    // The live collaboration session (CRDT) is the only writer for a backend
-    // diagram — we never PATCH /diagram/:id. If collab isn't configured, just
-    // load the saved diagram read-only (GET); no autosave.
-    if (COLLAB_WS_URL && (await collab.connect())) return
+    // Render the persisted snapshot first, then seed the CRDT from it and use
+    // the shared document only for subsequent updates. Do not start REST
+    // autosave: Yjs remains the only write path.
     await sync.load()
+    boardReady.value = true
+    if (COLLAB_WS_URL) await collab.connect()
   } else {
+    boardReady.value = true
     localPersistence.start()
   }
 })
@@ -76,7 +80,7 @@ onBeforeUnmount(() => collab.destroy())
 
       <main class="relative min-h-0 flex-1">
         <NodePalette />
-        <DiagramCanvas />
+        <DiagramCanvas v-if="boardReady" />
       </main>
 
       <!-- Pre-rendered (static) shell: real, crawler-visible content shown

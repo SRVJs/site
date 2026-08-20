@@ -4,12 +4,8 @@ import * as Y from 'yjs'
 import type { WebsocketProvider } from 'y-websocket'
 import { useDiagramStore } from '@/stores/diagram'
 import { useAuthStore } from '@/stores/auth'
-import { getDiagram } from '@/utils/projectsApi'
 import { COLLAB_WS_URL, DIAGRAM_VERSION } from '@/utils/constants'
-import { diagramToSnapshot } from '@/types/project'
 import type { DiagramEdge, DiagramNode, DiagramSnapshot } from '@/types/diagram'
-
-const EMPTY_SNAPSHOT: DiagramSnapshot = { version: DIAGRAM_VERSION, nodes: [], edges: [] }
 
 /** Connection state mirrored from the y-websocket provider's `status` event. */
 export type CollabStatus = 'connecting' | 'connected' | 'disconnected'
@@ -109,12 +105,9 @@ export function useDiagramCollab(getSiteId: () => string | null) {
   let ready = false
   let applyingRemote = false
   let stopWatch: (() => void) | null = null
-  // Whether we've ever completed an initial server sync. Used to seed the canvas
-  // from the last saved version exactly once while the live session is still
-  // (re)connecting, so the board isn't blank before the first sync lands.
+  // Whether we've completed the initial transport sync. Before that point the
+  // REST snapshot remains authoritative and incoming CRDT state is ignored.
   let hasSynced = false
-  // Guards the one-time read-only seed (above) across reconnect attempts.
-  let seededFallback = false
 
   /** Pull the whole doc into the store, preserving the local user's selection. */
   function hydrateFromDoc() {
@@ -168,26 +161,11 @@ export function useDiagramCollab(getSiteId: () => string | null) {
     )
   }
 
-  /** Read-only fallback when the live session can't be established. */
-  async function loadReadOnly() {
-    const id = getSiteId()
-    if (!id || !auth.token) {
-      store.applySnapshot(EMPTY_SNAPSHOT)
-      return
-    }
-    try {
-      const diagram = await getDiagram(id, auth.token)
-      store.applySnapshot(diagram ? diagramToSnapshot(diagram) : EMPTY_SNAPSHOT)
-    } catch {
-      store.applySnapshot(EMPTY_SNAPSHOT)
-    }
-  }
-
   /**
    * Open the live session. Returns `true` when a provider was created (the
-   * connection itself is async — watch {@link status}/{@link error}); `false`
-   * when collab is unconfigured/unavailable or the room id is invalid, so the
-   * caller can fall back to a read-only REST load.
+   * connection itself is async — watch {@link status}); `false` when collab is
+   * unconfigured/unavailable or the room id is invalid. The caller loads the
+   * initial REST snapshot before invoking this function.
    *
    * The handshake URL is `${COLLAB_WS_URL}/${siteId}` — y-websocket joins
    * `serverUrl + '/' + roomName`, so `COLLAB_WS_URL` must end in `/collab`
@@ -227,13 +205,14 @@ export function useDiagramCollab(getSiteId: () => string | null) {
       status.value = next
     })
 
-    // The backend seeds the doc from the stored diagram; read it once the first
-    // server sync lands, then begin mirroring local edits back into it.
+    // The REST snapshot already in the store is the initial source of truth.
+    // Once the transport completes its first handshake, seed/reconcile the
+    // shared document from that snapshot and then accept later CRDT updates.
     provider.on('sync', (isSynced: boolean) => {
       if (!isSynced) return
       hasSynced = true
-      hydrateFromDoc()
       if (!ready) {
+        pushLocal()
         ready = true
         startLocalSync()
       }
@@ -241,23 +220,18 @@ export function useDiagramCollab(getSiteId: () => string | null) {
 
     // A close *before* the first sync usually means the upgrade was rejected
     // (no access / expired session / missing cookie — typically code 1006).
-    // Keep the provider alive so y-websocket keeps retrying the live session
-    // (the user reconnects automatically when they (re)join the board); seed the
-    // canvas once from the last saved version so it isn't blank while we retry.
+    // Keep the provider alive so y-websocket keeps retrying the live session.
+    // The REST snapshot remains visible while the transport is unavailable.
     // A close *after* a successful sync is a transient drop; it auto-reconnects.
     provider.on('connection-close', (event: CloseEvent | null) => {
       if (hasSynced) return
       console.warn('collab: connection closed, retrying', event?.code ?? '(no code)')
-      if (!seededFallback) {
-        seededFallback = true
-        void loadReadOnly()
-      }
     })
 
     // Re-hydrate the store whenever a *remote* peer (or the server) mutates the
     // shared types. Our own writes carry LOCAL_ORIGIN and are skipped.
     const onRemote = (_events: unknown, transaction: Y.Transaction) => {
-      if (transaction.origin === LOCAL_ORIGIN) return
+      if (!ready || transaction.origin === LOCAL_ORIGIN) return
       hydrateFromDoc()
     }
     yNodes.observeDeep(onRemote)
@@ -273,7 +247,6 @@ export function useDiagramCollab(getSiteId: () => string | null) {
     stopWatch = null
     ready = false
     hasSynced = false
-    seededFallback = false
     provider?.destroy()
     doc?.destroy()
     provider = null
