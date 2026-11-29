@@ -1,13 +1,13 @@
 ---
 title: Terms of service
 version: 1.0
-effectiveDate: "[PLACEHOLDER: confirm effective date]"
+effectiveDate: "2026-11-29"
 lastUpdated: "2026-11-29"
 ---
 
 # Terms of service
 
-**Version 1.0, effective [PLACEHOLDER: confirm effective date]. Last updated 2026-11-29.**
+**Version 1.0, effective 2026-11-29. Last updated 2026-11-29.**
 
 > ## The short version
 >
@@ -20,7 +20,7 @@ lastUpdated: "2026-11-29"
 
 ## Who may use SRVJ?
 
-You may use SRVJ if you can form a binding agreement and meet the minimum age of [PLACEHOLDER: confirm minimum age and guardian-consent rules]. If you accept these terms for an organisation, you confirm that you have authority to bind it.
+You may use SRVJ if you can form a binding agreement. The frontend does not state or enforce a minimum age or guardian-consent rule. If you accept these terms for an organisation, you confirm that you have authority to bind it.
 
 ## What is the service?
 
@@ -30,23 +30,23 @@ The app presents SRVJ as free. The checked-in frontend has no billing or payment
 
 ## What must you do with your account?
 
-Give accurate information and keep your sign-in details safe. You are responsible for activity under your account. Contact [PLACEHOLDER: account-support email] if you believe someone used your account without permission.
+Give accurate information and keep your sign-in details safe. You are responsible for activity under your account. The repository does not identify an account-support contact. Use account settings to sign out and change available profile details.
 
-You may stop using SRVJ at any time. You can request account deletion in account settings. [PLACEHOLDER: explain how account closure works and what is deleted or retained]
+You may stop using SRVJ at any time. You can request account deletion in account settings. The frontend calls `DELETE /user/delete` and clears the local session; server-side deletion scope, timing, and retention are not documented in this repository.
 
 ## Who owns your content?
 
 You keep ownership of the diagrams, text, images, and other content you create or upload, subject to rights held by others.
 
-You give [PLACEHOLDER: identify the SRVJ operator] a limited licence to host, store, back up, sync, display to people you share it with, and otherwise operate SRVJ. This licence ends when you delete the content, except for backup copies kept for [PLACEHOLDER: confirm backup retention period] or records we must keep by law.
+To use frontend features, your content is sent to the SRVJ API for project loading, saving, and collaboration. The legal operator and scope and duration of any licence for this processing are not identified in this repository. Server backup and deletion periods are also not documented. Confirm these terms with the operator before publication.
 
 ## What happens when you share or collaborate?
 
 You control whom you invite or share a link with, and you are responsible for the content you share. The app can add a room identifier to an editor URL, and project invitations use signed links. The project editor requires sign-in. The backend rules for project visibility and link access are not available in this repository.
 
-[PLACEHOLDER: confirm whether anyone with a room or project link can view content, what Private/Public/Unlisted mean, invite permissions, link expiry, and how to stop sharing]
+The project editor requires sign-in. The frontend supports `PRIVATE`, `PUBLIC`, and `UNLISTED` visibility values but does not contain the backend rules that define access for each. A room identifier can be added to the URL; the frontend does not set its expiry or establish whether it grants access to diagram content. Project invitations use signed links that the frontend treats as expiring after six hours. Confirm server-side access and revocation behavior before relying on these controls.
 
-People you invite may copy, change, or otherwise use content their access permits. [PLACEHOLDER: confirm the actual access provided to each collaborator role]
+The frontend supports project invitations, but backend permissions for invited collaborators are not documented in this repository. Share content only with people you intend to access it.
 
 ## What may you not do?
 
@@ -60,11 +60,11 @@ Do not use SRVJ to:
 
 ## How do you report content?
 
-Send reports of unlawful or infringing content to [PLACEHOLDER: reporting contact]. Include the content link and why you believe it should be reviewed. We may remove content or suspend an account when we believe it is needed to enforce these terms, protect users, or comply with law. [PLACEHOLDER: confirm reporting process and response expectations]
+The repository does not identify a content-reporting contact or process. It does not document review times or outcomes. Publish a reporting route before inviting users to submit reports.
 
 ## Who owns SRVJ?
 
-The SRVJ name, logo, code, and design belong to [PLACEHOLDER: identify the owner], except for open-source components governed by their own licences. [PLACEHOLDER: identify product components that are open source and link their licences]
+The repository includes an MIT License for source code. Its copyright notice names SRVJ; third-party components are governed by their own licences. This does not establish ownership of the service name, logo, or design. Review the repository's `LICENSE` and third-party notices for applicable terms.
 
 ## How does the Privacy Policy apply?
 
@@ -74,7 +74,7 @@ Our [Privacy Policy](/privacy) explains how the app handles information.
 
 You may stop using SRVJ at any time. We may suspend or end access for a breach of these terms, abuse, or legal reasons. Where practical, we will explain why.
 
-After access ends, [PLACEHOLDER: confirm whether and how long users can export content]. We may retain backups or records for [PLACEHOLDER: confirm retention period] or as required by law.
+The editor provides JSON export for an individual diagram. The frontend does not document a post-termination export window or server backup and records-retention periods.
 
 ## What promises do we make about the service?
 
@@ -82,23 +82,23 @@ SRVJ is provided “as is” and “as available,” to the extent the law allow
 
 ## What liability applies?
 
-[PLACEHOLDER: counsel to draft lawful liability limits, exclusions, caps, and indemnity wording under Egyptian law. Do not exclude liability that cannot lawfully be excluded.]
+These terms do not define liability caps, exclusions, or indemnities. The operator must obtain qualified legal review before adding those provisions or relying on these terms.
 
 ## How can these terms change?
 
-We will post updated terms here and give at least [PLACEHOLDER: confirm notice period] days’ notice of material changes. Continued use after the new effective date means you accept the updated terms, where the law permits. [PLACEHOLDER: confirm how notice will be sent]
+Updated terms can be posted on this page. This repository does not define a notice period or method for notifying users about material changes. Continued-use acceptance may depend on applicable law.
 
 ## Which law and courts apply?
 
-[PLACEHOLDER: counsel to confirm governing law, courts or arbitration, and any required venue wording. Do not assume.]
+These terms do not select governing law, courts, or arbitration. The operator must obtain qualified legal review before adding a venue or dispute-resolution clause.
 
 ## Other terms
 
-These terms and the [Privacy Policy](/privacy) form the agreement between you and [PLACEHOLDER: identify the SRVJ operator] about SRVJ. If a court finds one part invalid, the remaining parts continue to apply. If we do not enforce a term once, that does not waive our right to enforce it later.
+These terms and the [Privacy Policy](/privacy) describe use of SRVJ, but the legal operator is not identified in this repository. Identify the contracting party before relying on this agreement. If a court finds one part invalid, the remaining parts continue to apply. If we do not enforce a term once, that does not waive our right to enforce it later.
 
 ## Contact
 
-For questions about these terms, contact [PLACEHOLDER: support or legal contact email]. The operator is [PLACEHOLDER: legal name or individual operator].
+The repository does not identify a support or legal contact address or the service's legal operator. Publish both before using these terms as a user agreement.
 
 ## Changelog
 
