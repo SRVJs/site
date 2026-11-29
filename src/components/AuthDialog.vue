@@ -2,13 +2,11 @@
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import { useGoogleAuth } from "@/composables/useGoogleAuth";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ (e: "close"): void }>();
 
 const auth = useAuthStore();
-const google = useGoogleAuth();
 const route = useRoute();
 const router = useRouter();
 
@@ -21,7 +19,6 @@ type Mode = "login" | "register" | "forgot";
 const mode = ref<Mode>("login");
 const form = reactive({ fullname: "", email: "", password: "" });
 const emailInput = ref<HTMLInputElement | null>(null);
-const googleButton = ref<HTMLElement | null>(null);
 /** Set after a reset email is requested, so we swap the form for a confirmation. */
 const resetSent = ref(false);
 
@@ -38,41 +35,17 @@ const submitLabel = computed(() =>
   isForgot.value ? "Send reset link" : isRegister.value ? "Sign up" : "Sign in"
 );
 
-async function onGoogleCredential(credential: string) {
-  try {
-    await auth.loginWithGoogleCredential(credential);
-    onAuthSuccess();
-  } catch {
-  }
-}
-
-async function mountGoogleSignIn() {
-  if (!google.isConfigured || !googleButton.value) return;
-  try {
-    await google.init(onGoogleCredential);
-    google.renderButton(googleButton.value);
-    google.prompt();
-  } catch {
-  }
-}
-
 watch(
   () => props.open,
   (open) => {
-    if (!open) {
-      google.cancel(); // dismiss the One Tap card when closing
-      return;
-    }
+    if (!open) return;
     mode.value = "login";
     form.fullname = "";
     form.email = "";
     form.password = "";
     resetSent.value = false;
     auth.error = null;
-    nextTick(() => {
-      emailInput.value?.focus();
-      void mountGoogleSignIn();
-    });
+    nextTick(() => emailInput.value?.focus());
   }
 );
 
@@ -290,25 +263,8 @@ async function onSubmit() {
           <span class="h-px flex-1 bg-slate-700" />
         </div>
 
-        <!-- Google sign-in. When GIS is configured, the styled button below is
-             purely visual and the real (transparent) GIS button is overlaid on
-             top — so the click opens Google's account-chooser popup and returns
-             an ID token via onGoogleCredential. -->
-        <div v-if="!isForgot && google.isConfigured" class="group relative">
-          <div
-            class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-white/10 bg-[#1f1f1f] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors group-hover:bg-[#2a2a2a]"
-          >
-            <span class="i-logos-google-icon text-base" aria-hidden="true" />
-            Google
-          </div>
-          <!-- Real GIS button: covers the visual, made invisible. -->
-          <div
-            ref="googleButton"
-            class="absolute inset-0 z-10 flex cursor-pointer items-center justify-center opacity-0 [color-scheme:light]"
-          />
-        </div>
         <button
-          v-else-if="!isForgot"
+          v-if="!isForgot"
           type="button"
           :disabled="auth.loading"
           class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-white/10 bg-[#1f1f1f] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-60"
