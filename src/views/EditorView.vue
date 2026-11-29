@@ -74,7 +74,7 @@ onBeforeUnmount(() => collab.destroy())
 </script>
 
 <template>
-  <div class="flex h-screen w-screen flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
+  <div class="app-dotted flex h-screen w-screen flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
     <ClientOnly>
       <DiagramToolbar />
 
