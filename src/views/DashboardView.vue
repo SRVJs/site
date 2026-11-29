@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import NotificationBell from '@/components/NotificationBell.vue'
@@ -10,6 +10,7 @@ import { useDarkMode } from '@/composables/useDarkMode'
 import { useSeo } from '@/composables/useSeo'
 import { useAppFonts } from '@/composables/useAppFonts'
 import type { Project, ProjectVisibility } from '@/types/project'
+import type { InviteRole } from '@/utils/projectsApi'
 
 useSeo({ title: 'Your projects | SRVJ', path: '/projects', noindex: true })
 useAppFonts()
@@ -21,6 +22,12 @@ const { isAuthenticated } = storeToRefs(auth)
 const { projects: list, loading, error, search, pagination, currentPage, hasPreviousPage } = storeToRefs(projects)
 const { init: initDarkMode, setForcedTheme } = useDarkMode()
 const searchInput = ref('')
+const dialogMode = ref<'edit' | 'invite' | 'delete' | null>(null)
+const selectedProject = ref<Project | null>(null)
+const formBusy = ref(false)
+const successMessage = ref('')
+const projectForm = reactive({ title: '', description: '', visibility: 'PRIVATE' as ProjectVisibility })
+const inviteForm = reactive({ email: '', role: 'EDITOR' as InviteRole })
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 
 const visibilityLabel: Record<ProjectVisibility, string> = {
@@ -60,6 +67,53 @@ function formatDate(value?: string) {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString()
 }
+function openProjectDialog(project: Project, mode: 'edit' | 'invite' | 'delete') {
+  selectedProject.value = project
+  dialogMode.value = mode
+  successMessage.value = ''
+  if (mode === 'edit') {
+    projectForm.title = project.title
+    projectForm.description = project.description ?? ''
+    projectForm.visibility = project.visibility
+  } else if (mode === 'invite') {
+    inviteForm.email = ''
+    inviteForm.role = 'EDITOR'
+  }
+}
+function closeProjectDialog() {
+  if (!formBusy.value) dialogMode.value = null
+}
+async function saveProject() {
+  const project = selectedProject.value
+  if (!project || formBusy.value) return
+  formBusy.value = true
+  const saved = await projects.updateProject(project.site_id, {
+    title: projectForm.title.trim(),
+    description: projectForm.description.trim(),
+    visibility: projectForm.visibility,
+  })
+  formBusy.value = false
+  if (saved) dialogMode.value = null
+}
+async function sendProjectInvite() {
+  const project = selectedProject.value
+  if (!project || formBusy.value) return
+  formBusy.value = true
+  const sent = await projects.inviteToProject(project.site_id, inviteForm.email.trim(), inviteForm.role)
+  formBusy.value = false
+  if (sent) {
+    successMessage.value = `Invitation sent to ${inviteForm.email.trim()}.`
+    dialogMode.value = null
+  }
+}
+async function confirmDeleteProject() {
+  const project = selectedProject.value
+  if (!project || formBusy.value) return
+  formBusy.value = true
+  const deleted = await projects.deleteProject(project.site_id)
+  formBusy.value = false
+  if (deleted) dialogMode.value = null
+}
 </script>
 
 <template>
@@ -92,6 +146,7 @@ function formatDate(value?: string) {
       </label>
 
       <p v-if="error" class="projects-error" role="alert">{{ error }}</p>
+      <p v-if="successMessage" class="projects-success" role="status">{{ successMessage }}</p>
       <div v-if="loading && list.length === 0" class="projects-empty">Loading projects…</div>
       <div v-else-if="list.length === 0" class="projects-empty">
         {{ search ? `No projects match “${search}”.` : 'No projects yet.' }}
@@ -107,6 +162,11 @@ function formatDate(value?: string) {
               <span v-if="project.updatedAt">{{ formatDate(project.updatedAt) }}</span>
             </span>
           </button>
+          <div class="project-card-actions" :aria-label="`${project.title} actions`">
+            <button type="button" @click="openProjectDialog(project, 'edit')"><span class="i-mdi-pencil-outline" aria-hidden="true" />Edit</button>
+            <button type="button" @click="openProjectDialog(project, 'invite')"><span class="i-mdi-account-plus-outline" aria-hidden="true" />Invite</button>
+            <button type="button" class="delete-action" @click="openProjectDialog(project, 'delete')"><span class="i-mdi-trash-can-outline" aria-hidden="true" />Delete</button>
+          </div>
         </li>
       </ul>
       <nav v-if="pagination && pagination.totalPages > 1" class="projects-pagination" aria-label="Pagination">
@@ -115,5 +175,24 @@ function formatDate(value?: string) {
         <button type="button" :disabled="!pagination.nextCursor || loading" @click="projects.goToNextPage()">Next</button>
       </nav>
     </main>
+
+    <div v-if="dialogMode && selectedProject" class="project-dialog-backdrop" @click.self="closeProjectDialog" @keydown.esc="closeProjectDialog">
+      <section class="project-dialog" role="dialog" aria-modal="true" :aria-labelledby="'project-dialog-title'">
+        <h2 id="project-dialog-title">{{ dialogMode === 'edit' ? 'Edit project' : dialogMode === 'invite' ? 'Invite to project' : 'Delete project?' }}</h2>
+        <p v-if="dialogMode === 'delete'" class="dialog-copy">“{{ selectedProject.title }}” and its diagram will be deleted. This cannot be undone.</p>
+        <form v-if="dialogMode === 'edit'" class="project-form" @submit.prevent="saveProject">
+          <label>Project name<input v-model="projectForm.title" required maxlength="120" /></label>
+          <label>Description<textarea v-model="projectForm.description" rows="3" maxlength="500" /></label>
+          <label>Visibility<select v-model="projectForm.visibility"><option value="PRIVATE">Private</option><option value="UNLISTED">Shared</option><option value="PUBLIC">Public</option></select></label>
+          <div class="dialog-actions"><button type="button" :disabled="formBusy" @click="closeProjectDialog">Cancel</button><button class="dialog-primary" type="submit" :disabled="formBusy">{{ formBusy ? 'Saving…' : 'Save changes' }}</button></div>
+        </form>
+        <form v-else-if="dialogMode === 'invite'" class="project-form" @submit.prevent="sendProjectInvite">
+          <label>Email address<input v-model="inviteForm.email" type="email" autocomplete="email" required placeholder="teammate@example.com" /></label>
+          <label>Access<select v-model="inviteForm.role"><option value="EDITOR">Can edit</option><option value="VIEWER">Can view</option></select></label>
+          <div class="dialog-actions"><button type="button" :disabled="formBusy" @click="closeProjectDialog">Cancel</button><button class="dialog-primary" type="submit" :disabled="formBusy">{{ formBusy ? 'Sending…' : 'Send invite' }}</button></div>
+        </form>
+        <div v-else class="dialog-actions"><button type="button" :disabled="formBusy" @click="closeProjectDialog">Cancel</button><button class="dialog-danger" type="button" :disabled="formBusy" @click="confirmDeleteProject">{{ formBusy ? 'Deleting…' : 'Delete project' }}</button></div>
+      </section>
+    </div>
   </div>
 </template>
