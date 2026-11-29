@@ -16,7 +16,7 @@ onMounted(() => {
 
 <template>
   <div
-    class="flex h-screen w-screen flex-col items-center justify-center gap-6 bg-slate-50 px-6 text-center dark:bg-slate-900"
+    class="mobile-screen flex h-screen w-screen flex-col items-center justify-center gap-6 bg-slate-50 px-6 text-center dark:bg-slate-900"
   >
     <div class="i-mdi-vector-polyline text-6xl text-slate-400 dark:text-slate-600" />
     <div>

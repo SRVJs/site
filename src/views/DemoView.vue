@@ -50,11 +50,11 @@ onBeforeUnmount(() => setForcedTheme(null))
 </script>
 
 <template>
-  <div class="flex h-screen w-screen flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
+  <div class="editor-shell flex h-screen w-screen flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
     <ClientOnly>
       <!-- Slim, pen-only toolbar -->
       <header
-        class="flex items-center gap-3 border-b border-slate-200 bg-white/85 px-4 py-2 backdrop-blur dark:border-slate-700 dark:bg-slate-800/85"
+        class="demo-toolbar flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white/85 px-4 py-2 backdrop-blur dark:border-slate-700 dark:bg-slate-800/85"
       >
         <img src="/favicon.png" alt="SRVJ" width="40" height="40" class="h-10 w-10 rounded-lg" />
         <span
