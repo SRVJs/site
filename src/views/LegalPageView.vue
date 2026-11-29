@@ -75,7 +75,7 @@ useHead(() => ({
       <article class="legal-article">
         <header class="legal-title-block">
           <h1 id="legal-page-title">{{ article.title }}</h1>
-          <p>Version 1.0, effective [PLACEHOLDER: confirm effective date]. Last updated 2026-11-29.</p>
+          <p>Version {{ article.version }}, effective {{ article.effectiveDate }}. Last updated {{ article.lastUpdated }}.</p>
           <button class="legal-print" type="button" @click="printPage">Print or save as PDF</button>
         </header>
         <div class="legal-markdown" v-html="article.html" />

@@ -21,7 +21,18 @@ function slug(value: string): string {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
 }
 
-export function renderLegalMarkdown(source: string): { title: string; html: string } {
+export interface LegalDocument {
+  title: string
+  version: string
+  effectiveDate: string
+  lastUpdated: string
+  html: string
+}
+
+export function renderLegalMarkdown(source: string): LegalDocument {
+  const frontmatter = source.match(/^---\s*\n([\s\S]*?)\n---\s*\n/)
+  const field = (name: string, fallback: string) =>
+    frontmatter?.[1].match(new RegExp(`^${name}:\\s*["']?([^\\r\\n"']+)`, 'm'))?.[1] ?? fallback
   const body = source.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '')
   const lines = body.split(/\r?\n/)
   const output: string[] = []
@@ -83,5 +94,11 @@ export function renderLegalMarkdown(source: string): { title: string; html: stri
   }
 
   const title = body.match(/^#\s+(.+)$/m)?.[1] ?? 'Legal information'
-  return { title, html: output.join('\n') }
+  return {
+    title,
+    version: field('version', '1.0'),
+    effectiveDate: field('effectiveDate', '[PLACEHOLDER: confirm effective date]'),
+    lastUpdated: field('lastUpdated', '[PLACEHOLDER: confirm last updated date]'),
+    html: output.join('\n'),
+  }
 }
