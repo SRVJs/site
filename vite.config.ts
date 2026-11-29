@@ -42,10 +42,13 @@ function sitemapPlugin(): Plugin {
 }
 
 function legalPlaceholderCheckPlugin(): Plugin {
+  let isProduction = false
   return {
     name: 'srvj:legal-placeholder-check',
     apply: 'build',
+    configResolved(config) { isProduction = config.mode === 'production' },
     buildStart() {
+      if (!isProduction) return
       const legalDir = resolve('content/legal')
       const files = readdirSync(legalDir).filter((file) => file.endsWith('.md'))
       const unresolved = files.filter((file) => readFileSync(resolve(legalDir, file), 'utf8').includes('[PLACEHOLDER'))

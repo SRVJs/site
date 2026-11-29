@@ -75,7 +75,7 @@ useHead(() => ({
       <article class="legal-article">
         <header class="legal-title-block">
           <h1 id="legal-page-title">{{ article.title }}</h1>
-          <p>Version {{ article.version }}, effective {{ article.effectiveDate }}. Last updated {{ article.lastUpdated }}.</p>
+          <p>Version {{ article.version }}, effective <span :class="{ 'legal-placeholder': article.effectiveDate.startsWith('[PLACEHOLDER') }">{{ article.effectiveDate }}</span>. Last updated <span :class="{ 'legal-placeholder': article.lastUpdated.startsWith('[PLACEHOLDER') }">{{ article.lastUpdated }}</span>.</p>
           <button class="legal-print" type="button" @click="printPage">Print or save as PDF</button>
         </header>
         <div class="legal-markdown" v-html="article.html" />
@@ -83,7 +83,7 @@ useHead(() => ({
     </main>
 
     <footer class="legal-footer">
-      <div><RouterLink to="/" class="legal-footer-brand">SRVJ</RouterLink><p>The free, browser-based diagram editor and whiteboard.</p></div>
+      <div><RouterLink to="/" class="legal-footer-brand"><img src="/favicon.png" alt="" width="40" height="40" /><span>SRVJ</span></RouterLink><p>The free, browser-based diagram editor and whiteboard.</p></div>
       <div><h2 id="legal-footer-product">Product</h2><RouterLink to="/#features">Features</RouterLink><RouterLink to="/#usecases">Use cases</RouterLink></div>
       <div><h2 id="legal-footer-account">Account</h2><button type="button" @click="authOpen = true">Sign in</button><button type="button" @click="authOpen = true">Get started</button></div>
       <div><h2 id="legal-footer-legal">Legal</h2><RouterLink to="/privacy">Privacy policy</RouterLink><RouterLink to="/terms">Terms of service</RouterLink></div>
@@ -141,7 +141,8 @@ useHead(() => ({
 .legal-footer h2 { margin: 0 0 8px; font: 600 17px/1.5 var(--font-ui); }
 .legal-footer a { min-height: 36px; display: flex; align-items: center; color: var(--muted); font-size: 16px; text-decoration: none; }
 .legal-footer button { padding: 0; }
-.legal-footer .legal-footer-brand { color: var(--text); font: 400 32px/1 var(--font-display); }
+.legal-footer .legal-footer-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font: 400 32px/1 var(--font-display); }
+.legal-footer-brand img { width: 40px; height: 40px; border-radius: 9px; }
 .legal-footer p { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .legal-footer .legal-footer-copy { margin: 0; }
 @media (max-width: 1023px) { .legal-layout { grid-template-columns: minmax(0, 720px); justify-content: center; gap: 24px; padding-top: 40px; }.legal-toc { position: static; max-height: none; }.legal-toc details { display: block; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }.legal-toc summary { min-height: 48px; padding: 12px 16px; cursor: pointer; }.legal-toc details nav { padding: 0 8px 10px; }.legal-toc-desktop { display: none !important; } }
