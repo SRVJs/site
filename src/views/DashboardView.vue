@@ -26,6 +26,7 @@ const dialogMode = ref<'edit' | 'invite' | 'delete' | null>(null)
 const selectedProject = ref<Project | null>(null)
 const formBusy = ref(false)
 const successMessage = ref('')
+const dialogError = ref('')
 const projectForm = reactive({ title: '', description: '', visibility: 'PRIVATE' as ProjectVisibility })
 const inviteForm = reactive({ email: '', role: 'EDITOR' as InviteRole })
 let searchTimer: ReturnType<typeof setTimeout> | undefined
@@ -71,6 +72,7 @@ function openProjectDialog(project: Project, mode: 'edit' | 'invite' | 'delete')
   selectedProject.value = project
   dialogMode.value = mode
   successMessage.value = ''
+  dialogError.value = ''
   if (mode === 'edit') {
     projectForm.title = project.title
     projectForm.description = project.description ?? ''
@@ -94,6 +96,7 @@ async function saveProject() {
   })
   formBusy.value = false
   if (saved) dialogMode.value = null
+  else dialogError.value = projects.error ?? 'Could not save project.'
 }
 async function sendProjectInvite() {
   const project = selectedProject.value
@@ -104,7 +107,7 @@ async function sendProjectInvite() {
   if (sent) {
     successMessage.value = `Invitation sent to ${inviteForm.email.trim()}.`
     dialogMode.value = null
-  }
+  } else dialogError.value = projects.error ?? 'Could not send invitation.'
 }
 async function confirmDeleteProject() {
   const project = selectedProject.value
@@ -113,6 +116,7 @@ async function confirmDeleteProject() {
   const deleted = await projects.deleteProject(project.site_id)
   formBusy.value = false
   if (deleted) dialogMode.value = null
+  else dialogError.value = projects.error ?? 'Could not delete project.'
 }
 </script>
 
@@ -145,7 +149,7 @@ async function confirmDeleteProject() {
         <input v-model="searchInput" type="search" placeholder="Search projects" aria-label="Search projects" />
       </label>
 
-      <p v-if="error" class="projects-error" role="alert">{{ error }}</p>
+      <p v-if="error && !dialogMode" class="projects-error" role="alert">{{ error }}</p>
       <p v-if="successMessage" class="projects-success" role="status">{{ successMessage }}</p>
       <div v-if="loading && list.length === 0" class="projects-empty">Loading projects…</div>
       <div v-else-if="list.length === 0" class="projects-empty">
@@ -179,6 +183,7 @@ async function confirmDeleteProject() {
     <div v-if="dialogMode && selectedProject" class="project-dialog-backdrop" @click.self="closeProjectDialog" @keydown.esc="closeProjectDialog">
       <section class="project-dialog" role="dialog" aria-modal="true" :aria-labelledby="'project-dialog-title'">
         <h2 id="project-dialog-title">{{ dialogMode === 'edit' ? 'Edit project' : dialogMode === 'invite' ? 'Invite to project' : 'Delete project?' }}</h2>
+        <p v-if="dialogError" class="projects-error" role="alert">{{ dialogError }}</p>
         <p v-if="dialogMode === 'delete'" class="dialog-copy">“{{ selectedProject.title }}” and its diagram will be deleted. This cannot be undone.</p>
         <form v-if="dialogMode === 'edit'" class="project-form" @submit.prevent="saveProject">
           <label>Project name<input v-model="projectForm.title" required maxlength="120" /></label>

@@ -133,9 +133,28 @@ button, a, input, select, textarea, [tabindex]:not([tabindex='-1']) { font: inhe
 .projects-search input { width: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 16px; }
 .projects-search input::placeholder { color: var(--muted); }
 .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 0; margin: 0; list-style: none; }
-.project-card { min-height: 200px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 24px; cursor: pointer; }
+.project-card { min-height: 240px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 24px; }
 .project-card:hover { border-color: var(--lilac); }
-.project-card-open { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: flex-start; border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.project-card-open { display: flex; width: 100%; flex: 1; flex-direction: column; align-items: flex-start; border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.project-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.project-card-actions button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 9px; padding: 0 12px; background: var(--ground); color: var(--text); font: 500 14px/1 var(--font-ui); cursor: pointer; }
+.project-card-actions button:hover { border-color: var(--lilac); color: var(--lilac); }
+.project-card-actions button.delete-action:hover { border-color: var(--coral); color: var(--coral); }
+.projects-success { color: var(--teal); }
+.project-dialog-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: var(--scrim); }
+.project-dialog { width: min(100%, 480px); max-height: calc(100vh - 40px); overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: var(--panel); color: var(--text); box-shadow: var(--shadow-modal); }
+.project-dialog h2 { margin: 0 0 20px; font: 400 32px/1.1 var(--font-display); }
+.dialog-copy { margin: 0 0 24px; color: var(--muted); line-height: 1.5; }
+.project-form { display: flex; flex-direction: column; gap: 16px; }
+.project-form label { display: flex; flex-direction: column; gap: 7px; color: var(--text); font-size: 15px; font-weight: 500; }
+.project-form input, .project-form textarea, .project-form select { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: var(--ground); color: var(--text); font: 400 16px/1.4 var(--font-ui); }
+.project-form textarea { resize: vertical; }
+.project-form input:focus, .project-form textarea:focus, .project-form select:focus { border-color: var(--lilac); }
+.dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.dialog-actions button { min-height: 44px; border: 1px solid var(--line); border-radius: 9px; padding: 0 16px; background: var(--ground); color: var(--text); font: 600 15px/1 var(--font-ui); cursor: pointer; }
+.dialog-actions button:disabled { opacity: .6; cursor: wait; }
+.dialog-actions .dialog-primary { border-color: var(--lilac); background: var(--lilac); color: var(--ground); }
+.dialog-actions .dialog-danger { border-color: var(--coral); background: var(--coral); color: var(--ground); }
 .project-folder { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 10px; font-size: 24px; }
 .tint-0 { background: var(--tile-lilac); color: var(--lilac); }
 .tint-1 { background: var(--tile-teal); color: var(--teal); }
