@@ -96,6 +96,7 @@ const authOpen = ref(false);
       <div class="footer-brand"><a class="brand" href="#top" aria-label="SRVJ home"><img class="brand-mark" src="/favicon.png" alt="SRVJ" width="48" height="48" /></a><p>The free, browser-based diagram editor and whiteboard.</p></div>
       <div><h3 class="footer-label">Product</h3><a class="footer-link" href="#features">Features</a><a class="footer-link" href="#usecases">Use cases</a></div>
       <div><h3 class="footer-label">Account</h3><button class="footer-link" type="button" @click="authOpen = true">Sign in</button><button class="footer-link" type="button" @click="authOpen = true">Get started</button></div>
+      <div><h3 class="footer-label">Legal</h3><RouterLink class="footer-link" to="/privacy">Privacy policy</RouterLink><RouterLink class="footer-link" to="/terms">Terms of service</RouterLink></div>
       <p class="legal">© 2026 SRVJ. Free online diagram editor and whiteboard, by elrefai.<br />Built for people who think out loud.</p>
     </div></footer>
 
