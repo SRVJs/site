@@ -167,7 +167,7 @@ async function confirmDeleteProject() {
         {{ search ? `No projects match “${search}”.` : 'No projects yet.' }}
       </div>
       <ul v-else class="projects-grid">
-        <li v-for="(project, index) in list" :key="project.id" class="project-card" :class="{ 'project-card-menu-open': openActionsFor === project.site_id }">
+        <li v-for="(project, index) in list" :key="project.id" class="project-card" :class="[{ 'project-card-menu-open': openActionsFor === project.site_id }, `project-card-hover-${index % 3}`]">
           <button type="button" class="project-card-open" :aria-label="`Open ${project.title}`" @click="openProject(project)">
             <span class="project-folder" :class="`tint-${index % 3}`"><span class="i-mdi-folder-outline" aria-hidden="true" /></span>
             <span class="project-name">{{ project.title }}</span>

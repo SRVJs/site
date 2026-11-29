@@ -134,7 +134,10 @@ button, a, input, select, textarea, [tabindex]:not([tabindex='-1']) { font: inhe
 .projects-search input::placeholder { color: var(--muted); }
 .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 0; margin: 0; list-style: none; }
 .project-card { position: relative; min-height: 240px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 24px; }
-.project-card:hover { border-color: var(--lilac); }
+.project-card:hover { border-color: var(--project-accent); }
+.project-card-hover-0 { --project-accent: var(--lilac); }
+.project-card-hover-1 { --project-accent: var(--teal); }
+.project-card-hover-2 { --project-accent: var(--coral); }
 .project-card-open { display: flex; width: 100%; flex: 1; flex-direction: column; align-items: flex-start; border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .project-card-menu { position: absolute; top: 12px; right: 12px; z-index: 3; display: flex; justify-content: flex-end; }
 .project-card-menu-open { z-index: 4; }
