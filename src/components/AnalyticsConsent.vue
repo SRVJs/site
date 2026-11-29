@@ -2,10 +2,12 @@
 import { onMounted, ref } from 'vue'
 
 const visible = ref(false)
-onMounted(() => { visible.value = localStorage.getItem('srvj:analytics-consent') === null })
+ onMounted(() => {
+  try { visible.value = localStorage.getItem('srvj:analytics-consent') === null } catch { visible.value = false }
+ })
 
 function choose(consent: 'accepted' | 'declined') {
-  localStorage.setItem('srvj:analytics-consent', consent)
+  try { localStorage.setItem('srvj:analytics-consent', consent) } catch { /* Keep the choice for this page view. */ }
   visible.value = false
   if (consent === 'accepted') window.dispatchEvent(new Event('srvj:analytics-consent'))
 }
