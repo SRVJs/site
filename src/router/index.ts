@@ -26,7 +26,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {},
   },
   {
-    path: '/projects',
+    path: 'el/projects',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
     meta: { requiresAuth: true },
@@ -38,7 +38,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/DemoView.vue'),
   },
   {
-    path: '/editor/:diagramId',
+    path: 'el/board/:diagramId',
     name: 'editor',
     component: () => import('@/views/EditorView.vue'),
     meta: { requiresAuth: true },
