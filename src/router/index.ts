@@ -26,6 +26,18 @@ export const routes: RouteRecordRaw[] = [
     meta: {},
   },
   {
+    path: '/privacy',
+    name: 'privacy',
+    component: () => import('@/views/LegalPageView.vue'),
+    meta: {},
+  },
+  {
+    path: '/terms',
+    name: 'terms',
+    component: () => import('@/views/LegalPageView.vue'),
+    meta: {},
+  },
+  {
     path: '/projects',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),

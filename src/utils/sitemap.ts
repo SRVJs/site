@@ -2,9 +2,11 @@ export const siteUrl = 'https://srvj.elrefai.me'
 
 export const sitePaths = {
   home: '/',
+  privacy: '/privacy',
+  terms: '/terms',
 } as const
 
-const staticPagesLastmod = '2026-06-18'
+const staticPagesLastmod = '2026-11-29'
 
 export interface SitemapEntry {
   path: string
@@ -20,6 +22,8 @@ export const sitemapEntries: readonly SitemapEntry[] = [
     priority: '1.0',
     lastmod: staticPagesLastmod,
   },
+  { path: sitePaths.privacy, changefreq: 'yearly', priority: '0.3', lastmod: staticPagesLastmod },
+  { path: sitePaths.terms, changefreq: 'yearly', priority: '0.3', lastmod: staticPagesLastmod },
 ] as const
 
 export function createSitemapXml(

@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -41,6 +41,21 @@ function sitemapPlugin(): Plugin {
   }
 }
 
+function legalPlaceholderCheckPlugin(): Plugin {
+  return {
+    name: 'srvj:legal-placeholder-check',
+    apply: 'build',
+    buildStart() {
+      const legalDir = resolve('content/legal')
+      const files = readdirSync(legalDir).filter((file) => file.endsWith('.md'))
+      const unresolved = files.filter((file) => readFileSync(resolve(legalDir, file), 'utf8').includes('[PLACEHOLDER'))
+      if (unresolved.length) {
+        this.error(`Legal documents still contain [PLACEHOLDER entries: ${unresolved.join(', ')}. Resolve them before building for production.`)
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -57,6 +72,7 @@ export default defineConfig({
       dts: 'src/components.d.ts',
     }),
     sitemapPlugin(),
+    legalPlaceholderCheckPlugin(),
   ],
   resolve: {
     alias: {
