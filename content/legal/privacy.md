@@ -49,8 +49,9 @@ The app stores an access token, local diagrams, and display preferences in your 
 | `srvj:demo` | Saves the pen-demo drawing. | Until overwritten or you clear browser storage. |
 | `srvj:theme` | Remembers your light or dark theme choice. | Until changed or you clear browser storage. |
 | `srvj:sketch` | Remembers your sketch-mode choice. | Until changed or you clear browser storage. |
+| `srvj:analytics-consent` | Remembers whether you allowed or declined analytics. | Until you clear browser storage or change your choice. |
 
-The app also uses Vercel Web Analytics. Vercel says its analytics uses no cookies and uses a visitor hash that resets after one day. Its documentation says analytics may receive page URLs, referrers, approximate location, device type, operating system, and browser information. [PLACEHOLDER: confirm production settings and lawful basis or consent]
+If you allow analytics in the consent prompt, the app loads Vercel Web Analytics. If you decline, the app does not load it. Vercel says its analytics uses no cookies and uses a visitor hash that resets after one day. Its documentation says analytics may receive page URLs, referrers, approximate location, device type, operating system, and browser information. Your choice is stored in `srvj:analytics-consent` until you clear browser storage. [PLACEHOLDER: confirm production settings and lawful basis or consent]
 
 Our API requests include browser credentials. The frontend code expects HTTP-only authentication cookies, but it does not define their names, attributes, or expiry. [PLACEHOLDER: list the actual cookies, purposes, and durations]
 

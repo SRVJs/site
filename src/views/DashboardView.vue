@@ -193,6 +193,10 @@ async function confirmDeleteProject() {
         <button type="button" :disabled="!pagination.nextCursor || loading" @click="projects.goToNextPage()">Next</button>
       </nav>
     </main>
+    <footer class="projects-legal-footer" aria-label="Legal information">
+      <RouterLink to="/privacy">Privacy policy</RouterLink>
+      <RouterLink to="/terms">Terms of service</RouterLink>
+    </footer>
 
     <div v-if="dialogMode && selectedProject" class="project-dialog-backdrop" @click.self="closeProjectDialog" @keydown.esc="closeProjectDialog">
       <section class="project-dialog" role="dialog" aria-modal="true" :aria-labelledby="'project-dialog-title'">
