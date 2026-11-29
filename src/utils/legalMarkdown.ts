@@ -55,7 +55,7 @@ export function renderLegalMarkdown(source: string): { title: string; html: stri
         const item = part.match(/^\s*-\s+(.*)$/)
         return item ? [`<li>${inline(item[1])}</li>`] : []
       })
-      output.push(`<aside class="legal-summary" aria-label="${escapeHtml(label)}"><h2>${inline(label)}</h2><ul>${bullets.join('')}</ul></aside>`)
+      output.push(`<aside class="legal-summary" aria-label="${escapeHtml(label)}"><h2 id="the-short-version">${inline(label)}</h2><ul>${bullets.join('')}</ul></aside>`)
       continue
     }
 

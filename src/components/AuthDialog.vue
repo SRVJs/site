@@ -14,7 +14,7 @@ const router = useRouter();
 
 function onAuthSuccess() {
   emit("close");
-  if (route.name === "home") router.push({ name: "dashboard" });
+  if (route.name !== "invite") router.push({ name: "dashboard" });
 }
 
 type Mode = "login" | "register" | "forgot";

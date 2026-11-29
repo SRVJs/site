@@ -39,6 +39,7 @@ useHead(() => ({
     { name: 'description', content: description.value },
     { property: 'og:title', content: title.value },
     { property: 'og:description', content: description.value },
+    { property: 'og:url', content: `https://srvj.elrefai.me${route.path}` },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary' },
     { name: 'twitter:title', content: title.value },
@@ -62,7 +63,7 @@ useHead(() => ({
       </nav>
     </header>
 
-    <main id="legal-article" class="legal-layout">
+    <main id="legal-article" class="legal-layout" aria-labelledby="legal-page-title">
       <aside class="legal-toc">
         <details>
           <summary>On this page</summary>
@@ -73,7 +74,7 @@ useHead(() => ({
 
       <article class="legal-article">
         <header class="legal-title-block">
-          <h1>{{ article.title }}</h1>
+          <h1 id="legal-page-title">{{ article.title }}</h1>
           <p>Version 1.0, effective [PLACEHOLDER: confirm effective date]. Last updated 2026-11-29.</p>
           <button class="legal-print" type="button" @click="printPage">Print or save as PDF</button>
         </header>
@@ -83,9 +84,9 @@ useHead(() => ({
 
     <footer class="legal-footer">
       <div><RouterLink to="/" class="legal-footer-brand">SRVJ</RouterLink><p>The free, browser-based diagram editor and whiteboard.</p></div>
-      <div><h2>Product</h2><RouterLink to="/#features">Features</RouterLink><RouterLink to="/#usecases">Use cases</RouterLink></div>
-      <div><h2>Account</h2><button type="button" @click="authOpen = true">Sign in</button><button type="button" @click="authOpen = true">Get started</button></div>
-      <div><h2>Legal</h2><RouterLink to="/privacy">Privacy policy</RouterLink><RouterLink to="/terms">Terms of service</RouterLink></div>
+      <div><h2 id="legal-footer-product">Product</h2><RouterLink to="/#features">Features</RouterLink><RouterLink to="/#usecases">Use cases</RouterLink></div>
+      <div><h2 id="legal-footer-account">Account</h2><button type="button" @click="authOpen = true">Sign in</button><button type="button" @click="authOpen = true">Get started</button></div>
+      <div><h2 id="legal-footer-legal">Legal</h2><RouterLink to="/privacy">Privacy policy</RouterLink><RouterLink to="/terms">Terms of service</RouterLink></div>
       <p class="legal-footer-copy">© 2026 SRVJ. Free online diagram editor and whiteboard, by elrefai.<br />Built for people who think out loud.</p>
     </footer>
     <AuthDialog :open="authOpen" @close="authOpen = false" />
@@ -107,7 +108,7 @@ useHead(() => ({
 .legal-toc { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; }
 .legal-toc details { display: none; }
 .legal-toc nav { display: flex; flex-direction: column; gap: 4px; }
-.legal-toc a { border-left: 2px solid transparent; padding: 7px 12px; color: var(--muted); font-size: 15px; line-height: 1.4; text-decoration: none; text-transform: capitalize; }
+.legal-toc a { border-left: 2px solid transparent; padding: 7px 12px; color: var(--muted); font-size: 15px; line-height: 1.4; text-decoration: none; }
 .legal-toc a:hover, .legal-toc a:focus-visible { border-color: var(--lilac); color: var(--text); }
 .legal-toc a.is-current { border-color: var(--lilac); color: var(--text); }
 .legal-article { min-width: 0; max-width: 720px; }
