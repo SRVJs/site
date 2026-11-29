@@ -118,12 +118,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', resize))
   <main class="home-board" aria-label="SRVJ whiteboard">
     <h1 class="visually-hidden">SRVJ, a free online diagram editor and whiteboard</h1>
     <RouterLink to="/" class="srvj-brand" aria-label="SRVJ home">
-      <svg class="srvj-mark" viewBox="0 0 28 28" aria-hidden="true">
-        <path d="M7 7 13 12 21 21" fill="none" stroke="var(--muted)" stroke-width="2" />
-        <circle cx="7" cy="7" r="4" fill="var(--amber)" />
-        <circle cx="21" cy="21" r="4" fill="var(--teal)" />
-      </svg>
-      <span>SRVJ</span>
+      <img class="srvj-mark" src="/favicon.png" alt="SRVJ" width="44" height="44" />
     </RouterLink>
     <canvas
       ref="canvas"

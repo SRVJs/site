@@ -56,7 +56,7 @@ onBeforeUnmount(() => setForcedTheme(null))
       <header
         class="flex items-center gap-3 border-b border-slate-200 bg-white/85 px-4 py-2 backdrop-blur dark:border-slate-700 dark:bg-slate-800/85"
       >
-        <img src="/logo-mark.png" alt="" width="44" height="36" class="h-9 w-11 rounded-lg shadow-sm" />
+        <img src="/favicon.png" alt="SRVJ" width="40" height="40" class="h-10 w-10 rounded-lg" />
         <span
           class="ml-1 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"
         > demo

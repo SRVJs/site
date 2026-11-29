@@ -99,8 +99,7 @@ function confirmReset() {
       class="editor-brand srvj-brand mr-1 flex shrink-0 items-center gap-2"
       aria-label="SRVJ projects"
     >
-      <svg class="srvj-mark" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 7 13 12 21 21" fill="none" stroke="var(--muted)" stroke-width="2"/><circle cx="7" cy="7" r="4" fill="var(--amber)"/><circle cx="21" cy="21" r="4" fill="var(--teal)"/></svg>
-      <span class="hidden sm:inline">SRVJ</span>
+      <img class="srvj-mark" src="/favicon.png" alt="SRVJ" width="40" height="40" />
     </RouterLink>
 
     <button type="button" class="editor-overflow-toggle" aria-label="More editor actions" :aria-expanded="actionsOpen" @click="actionsOpen = !actionsOpen">

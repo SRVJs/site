@@ -12,12 +12,7 @@ const authOpen = ref(false);
   <div class="landing">
     <header class="header">
       <a class="brand" href="#top" aria-label="SRVJ home">
-        <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true">
-          <path d="M7 7h16L9 23h14" fill="none" stroke="var(--muted)" stroke-width="2" />
-          <circle cx="7" cy="7" r="5" fill="var(--amber)" />
-          <circle cx="23" cy="23" r="5" fill="var(--teal)" />
-        </svg>
-        <span>SRVJ</span>
+        <img class="brand-mark" src="/favicon.png" alt="SRVJ" width="44" height="44" />
       </a>
       <nav class="nav" aria-label="Main navigation">
         <a class="nav-anchor" href="#features">Features</a>
@@ -98,7 +93,7 @@ const authOpen = ref(false);
     </main>
 
     <footer class="footer"><div class="container footer-grid">
-      <div class="footer-brand"><a class="brand" href="#top" aria-label="SRVJ home"><svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M7 7h16L9 23h14" fill="none" stroke="var(--muted)" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="var(--amber)"/><circle cx="23" cy="23" r="5" fill="var(--teal)"/></svg><span>SRVJ</span></a><p>The free, browser-based diagram editor and whiteboard.</p></div>
+      <div class="footer-brand"><a class="brand" href="#top" aria-label="SRVJ home"><img class="brand-mark" src="/favicon.png" alt="SRVJ" width="48" height="48" /></a><p>The free, browser-based diagram editor and whiteboard.</p></div>
       <div><h3 class="footer-label">Product</h3><a class="footer-link" href="#features">Features</a><a class="footer-link" href="#usecases">Use cases</a></div>
       <div><h3 class="footer-label">Account</h3><button class="footer-link" type="button" @click="authOpen = true">Sign in</button><button class="footer-link" type="button" @click="authOpen = true">Get started</button></div>
       <p class="legal">© 2026 SRVJ. Free online diagram editor and whiteboard, by elrefai.<br />Built for people who think out loud.</p>
@@ -119,7 +114,7 @@ const authOpen = ref(false);
 .container { width: min(100%, 1304px); margin-inline: auto; padding-inline: 32px; }
 .header { max-width: 1304px; margin: auto; padding: 26px 32px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font: 400 30px/1 'Instrument Serif', serif; letter-spacing: -.02em; }
-.brand-mark { width: 30px; height: 30px; flex: none; }
+.brand-mark { width: 44px; height: 44px; flex: none; border-radius: 10px; }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav-anchor, .nav-link { min-height: 40px; display: inline-flex; align-items: center; color: var(--muted); font: 500 17px/1.3 'Instrument Sans', sans-serif; text-decoration: none; }
 .nav-link { border: 0; padding: 0; background: none; cursor: pointer; }

@@ -40,12 +40,14 @@ const visibilityIcon: Record<ProjectVisibility, string> = {
 }
 
 onMounted(async () => {
+  document.addEventListener('click', closeProjectActionsOnOutsideClick)
   initDarkMode()
   setForcedTheme('dark')
   await auth.init()
   if (isAuthenticated.value) await projects.fetchProjects()
 })
 onBeforeUnmount(() => {
+  document.removeEventListener('click', closeProjectActionsOnOutsideClick)
   setForcedTheme(null)
   if (searchTimer) clearTimeout(searchTimer)
 })
@@ -86,6 +88,11 @@ function openProjectDialog(project: Project, mode: 'edit' | 'invite' | 'delete')
 }
 function toggleProjectActions(projectId: string) {
   openActionsFor.value = openActionsFor.value === projectId ? null : projectId
+}
+function closeProjectActionsOnOutsideClick(event: MouseEvent) {
+  if (!(event.target instanceof Element) || !event.target.closest('.project-card-menu')) {
+    openActionsFor.value = null
+  }
 }
 function closeProjectDialog() {
   if (!formBusy.value) dialogMode.value = null
@@ -129,8 +136,7 @@ async function confirmDeleteProject() {
   <div class="projects-page app-dotted">
     <header class="projects-header">
       <RouterLink to="/" class="srvj-brand" aria-label="SRVJ home">
-        <svg class="srvj-mark" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 7 13 12 21 21" fill="none" stroke="var(--muted)" stroke-width="2"/><circle cx="7" cy="7" r="4" fill="var(--amber)"/><circle cx="21" cy="21" r="4" fill="var(--teal)"/></svg>
-        <span>SRVJ</span>
+        <img class="srvj-mark" src="/favicon.png" alt="SRVJ" width="44" height="44" />
       </RouterLink>
       <div class="projects-header-actions">
         <NotificationBell />
