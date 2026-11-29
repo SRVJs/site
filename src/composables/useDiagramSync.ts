@@ -43,15 +43,16 @@ export function useDiagramSync(getSiteId: () => string | null) {
     }
   }
 
-  function save() {
+  async function save(): Promise<boolean> {
     const id = getSiteId()
-    if (!id || !auth.token) return
+    if (!id || !auth.token) return false
     const snapshot = store.snapshot
-    void saveDiagram(
-      id,
-      { version: snapshot.version, nodes: snapshot.nodes, edges: snapshot.edges },
-      auth.token,
-    )
+    try {
+      await saveDiagram(id, { version: snapshot.version, nodes: snapshot.nodes, edges: snapshot.edges }, auth.token)
+      return true
+    } catch {
+      return false
+    }
   }
 
   function start() {
@@ -60,7 +61,7 @@ export function useDiagramSync(getSiteId: () => string | null) {
       () => {
         if (!ready) return
         if (timer) clearTimeout(timer)
-        timer = setTimeout(save, AUTOSAVE_DELAY)
+        timer = setTimeout(() => { void save() }, AUTOSAVE_DELAY)
       },
       { deep: true },
     )

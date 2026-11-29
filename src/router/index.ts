@@ -8,17 +8,23 @@ import type { RouteRecordRaw } from 'vue-router'
  */
 /**
  * Route `meta` drives the navigation guard in `main.ts`:
- *  - `guestOnly`: signed-in users are bounced to `/dashboard` (the public Home
- *    is hidden once you have a session).
- *  - `requiresAuth`: signed-out users are bounced to `/` (Home, where they can
- *    sign in). Dashboard + Editor are account-scoped.
+ *  - `guestOnly`: signed-in users are bounced to `/dashboard`.
+ *  - `requiresAuth`: signed-out users are bounced to the public Home route.
+ *    Projects + Editor are account-scoped.
  */
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
     component: () => import('@/views/HomeView.vue'),
-    meta: { guestOnly: true },
+    meta: {},
+  },
+  {
+    path: '/projects',
+    name: 'dashboard',
+    component: () => import('@/views/DashboardView.vue'),
+    meta: { requiresAuth: true },
+    alias: '/el/projects',
   },
   {
     path: '/app/demo',
@@ -26,16 +32,11 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/DemoView.vue'),
   },
   {
-    path: '/el/projects',
-    name: 'dashboard',
-    component: () => import('@/views/DashboardView.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/el/board/:diagramId',
+    path: '/editor/:diagramId',
     name: 'editor',
     component: () => import('@/views/EditorView.vue'),
     meta: { requiresAuth: true },
+    alias: '/el/board/:diagramId',
   },
   {
     // Accept a collaboration invite from a project owner. Reachable signed-out
