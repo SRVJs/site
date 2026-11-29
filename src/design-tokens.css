@@ -1,0 +1,57 @@
+:root {
+  color-scheme: dark;
+  --ground: #141935;
+  --panel: #1A2048;
+  --panel-raised: #1D2450;
+  --chip: #2A2F6B;
+  --line: #3A4380;
+  --grid-dot: #2B3470;
+  --text: #F1F3FF;
+  --muted: #A9B1D9;
+  --coral: #FF7A6B;
+  --teal: #3DD6C6;
+  --amber: #FFC857;
+  --lilac: #A78BFA;
+  --danger-border: #7A3F4A;
+  --scrim: rgba(10,13,32,0.72);
+  --focus: #FFC857;
+  --button-primary-text: #141935;
+  --tile-lilac: #2A2F6B;
+  --tile-teal: #1F4A55;
+  --tile-coral: #5A3A3A;
+
+  --font-display: 'Instrument Serif', serif;
+  --font-ui: 'Instrument Sans', system-ui, sans-serif;
+  --font-hand: 'Architects Daughter', 'Comic Sans MS', cursive;
+  --fs-title: 64px;
+  --lh-title: 1;
+  --fs-card-title: 32px;
+  --lh-card-title: 1.05;
+  --fs-body: 18px;
+  --lh-body: 1.5;
+  --fs-ui: 17px;
+  --fs-label: 16px;
+  --fs-small: 15px;
+  --fs-micro: 13px;
+
+  --r-card: 14px;
+  --r-modal: 18px;
+  --r-field: 10px;
+  --r-button: 10px;
+  --r-input-lg: 12px;
+  --r-pill: 999px;
+  --shadow-modal: 0 24px 60px rgba(0,0,0,0.5);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --ground: #F3F5F9;
+  --panel: #FFFFFF;
+  --panel-raised: #FFFFFF;
+  --chip: #E4E8F5;
+  --line: #D5DBE8;
+  --grid-dot: #CBD3E1;
+  --text: #16213E;
+  --muted: #4A5570;
+  --scrim: rgba(22,33,62,0.4);
+}
