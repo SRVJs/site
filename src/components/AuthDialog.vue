@@ -253,6 +253,13 @@ async function onSubmit() {
             {{ auth.error }}
           </p>
 
+          <p v-if="isRegister" class="auth-legal-copy">
+            By creating an account you agree to the
+            <a href="/terms" target="_blank" rel="noopener">Terms of service</a>
+            and the
+            <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>.
+          </p>
+
           <button
             type="submit"
             :disabled="auth.loading"

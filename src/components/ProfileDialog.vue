@@ -273,6 +273,10 @@ async function onLogout() {
                 </button>
               </div>
             </section>
+            <p class="profile-legal-links">
+              Read our <RouterLink to="/privacy">Privacy policy</RouterLink> and
+              <RouterLink to="/terms">Terms of service</RouterLink>.
+            </p>
           </div>
         </div>
       </div>
