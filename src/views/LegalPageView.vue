@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import AuthDialog from '@/components/AuthDialog.vue'
@@ -9,14 +9,29 @@ import termsSource from '../../content/legal/terms.md?raw'
 
 const route = useRoute()
 const authOpen = ref(false)
+const activeHeading = ref('')
+let headingObserver: IntersectionObserver | undefined
 const source = computed(() => route.path === '/privacy' ? privacySource : termsSource)
 const article = computed(() => renderLegalMarkdown(source.value))
-const headingIds = computed(() => [...article.value.html.matchAll(/<h2 id="([^"]+)"/g)].map((match) => ({ id: match[1], label: match[1].replace(/-/g, ' ') })) )
+const headingIds = computed(() => [...article.value.html.matchAll(/<h2 id="([^"]+)"><a[^>]*>.*?<\/a>(.*?)<\/h2>/g)].map((match) => ({ id: match[1], label: match[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') })) )
 const title = computed(() => `${article.value.title} | SRVJ`)
 const description = computed(() => route.path === '/privacy'
   ? 'Learn how SRVJ handles account information, diagrams, collaboration, and browser storage.'
   : 'Read the terms for using SRVJ, the browser-based diagram editor and whiteboard.')
 function printPage() { window.print() }
+function observeHeadings() {
+  headingObserver?.disconnect()
+  const headings = document.querySelectorAll<HTMLElement>('.legal-markdown > h2[id]')
+  if (!('IntersectionObserver' in window) || headings.length === 0) return
+  headingObserver = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+    if (visible[0]) activeHeading.value = (visible[0].target as HTMLElement).id
+  }, { rootMargin: '-96px 0px -70% 0px' })
+  headings.forEach((heading) => headingObserver?.observe(heading))
+}
+onMounted(observeHeadings)
+watch(() => route.path, async () => { await nextTick(); observeHeadings() })
+onBeforeUnmount(() => headingObserver?.disconnect())
 
 useHead(() => ({
   title: title.value,
@@ -51,9 +66,9 @@ useHead(() => ({
       <aside class="legal-toc">
         <details>
           <summary>On this page</summary>
-          <nav aria-label="Table of contents"><a v-for="heading in headingIds" :key="heading.id" :href="`#${heading.id}`">{{ heading.label }}</a></nav>
+          <nav aria-label="Table of contents"><a v-for="heading in headingIds" :key="heading.id" :class="{ 'is-current': activeHeading === heading.id }" :href="`#${heading.id}`">{{ heading.label }}</a></nav>
         </details>
-        <nav class="legal-toc-desktop" aria-label="Table of contents"><a v-for="heading in headingIds" :key="heading.id" :href="`#${heading.id}`">{{ heading.label }}</a></nav>
+        <nav class="legal-toc-desktop" aria-label="Table of contents"><a v-for="heading in headingIds" :key="heading.id" :class="{ 'is-current': activeHeading === heading.id }" :href="`#${heading.id}`">{{ heading.label }}</a></nav>
       </aside>
 
       <article class="legal-article">
@@ -94,6 +109,7 @@ useHead(() => ({
 .legal-toc nav { display: flex; flex-direction: column; gap: 4px; }
 .legal-toc a { border-left: 2px solid transparent; padding: 7px 12px; color: var(--muted); font-size: 15px; line-height: 1.4; text-decoration: none; text-transform: capitalize; }
 .legal-toc a:hover, .legal-toc a:focus-visible { border-color: var(--lilac); color: var(--text); }
+.legal-toc a.is-current { border-color: var(--lilac); color: var(--text); }
 .legal-article { min-width: 0; max-width: 720px; }
 .legal-title-block { margin-bottom: 48px; }
 .legal-title-block h1 { margin: 0; font: 400 clamp(44px, 6vw, 72px)/1 var(--font-display); letter-spacing: -.02em; }
@@ -112,6 +128,7 @@ useHead(() => ({
 .legal-markdown h2:hover .legal-heading-link, .legal-markdown .legal-heading-link:focus-visible { opacity: 1; }
 .legal-summary { margin: 0 0 48px; border: 1px solid var(--line); border-radius: 14px; padding: 24px 28px; background: var(--panel); }
 .legal-summary h2 { margin: 0 0 12px; font: 600 16px/1.4 var(--font-ui); }
+.legal-placeholder { padding: 0 2px; background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .legal-summary ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-left: 22px; font-size: 18px; }
 .legal-table-wrap { max-width: 100%; margin: 24px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
 .legal-table-wrap table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
