@@ -99,11 +99,11 @@
   }
   </script>
 
-  <!-- Home renders its own marketing typefaces (see `HomeView.vue`). Inter +
-       Architects Daughter are the app-shell fonts (base UI + sketch mode) and
-       are loaded only by the signed-in surface via `useAppFonts()`, so Home
-       — the one indexed, ranking-critical page — doesn't pay for fonts it
-       never renders. -->
+  <!-- Instrument Sans and Instrument Serif are loaded globally for the shared design system. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" />
 </head>
 
 <body>

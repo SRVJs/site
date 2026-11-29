@@ -135,7 +135,7 @@ async function onLogout() {
                 class="profile-avatar flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
                 <img v-if="previewSrc" :src="previewSrc" :alt="fullname" class="h-full w-full object-cover" />
-                <span v-else class="i-mdi-account text-3xl" aria-hidden="true" />
+                <span v-else class="profile-letter" aria-hidden="true">{{ fullname.trim().charAt(0).toUpperCase() || 'A' }}</span>
               </span>
               <div class="flex flex-col gap-1.5">
                 <button

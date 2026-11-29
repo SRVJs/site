@@ -4,7 +4,7 @@ import { THEME_STORAGE_KEY } from '@/utils/constants'
 
 type Theme = 'light' | 'dark'
 
-const isDark = ref(false)
+const isDark = ref(true)
 // When set, the app is locked to this theme regardless of the user's saved
 // preference (the dashboard forces `dark`). `null` follows `isDark`. The saved
 // preference is never overwritten by a lock, so the toggle resumes afterwards.
@@ -16,6 +16,7 @@ function effectiveTheme(): Theme {
 
 function apply(theme: Theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark')
+  document.documentElement.dataset.theme = theme
 }
 
 /**
@@ -29,8 +30,6 @@ export function useDarkMode() {
     const saved = storage.get<Theme>(THEME_STORAGE_KEY)
     if (saved === 'dark' || saved === 'light') {
       isDark.value = saved === 'dark'
-    } else if (typeof window !== 'undefined' && window.matchMedia) {
-      isDark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
     }
     apply(effectiveTheme())
   }
