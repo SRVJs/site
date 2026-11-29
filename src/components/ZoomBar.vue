@@ -21,7 +21,7 @@ function reset() {
 
 <template>
   <div
-    class="pointer-events-auto absolute bottom-4 right-4 z-10 flex items-center gap-0.5 rounded-xl border border-slate-200/80 bg-white/90 p-1 shadow-lg backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-800/90"
+    class="zoom-control pointer-events-auto absolute bottom-4 right-4 z-10 flex items-center gap-0.5 rounded-xl border border-slate-200/80 bg-white/90 p-1 shadow-lg backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-800/90"
   >
     <button
       type="button"

@@ -50,7 +50,7 @@ const placed = computed<PlacedPeer[]>(() =>
         viewBox="0 0 20 22"
         fill="none"
         aria-hidden="true"
-        class="drop-shadow-sm"
+        class="presence-arrow"
       >
         <path
           d="M2 2 L2 17 L6.2 13 L9 19.5 L11.7 18.3 L8.9 11.9 L14.5 11.9 Z"
@@ -63,7 +63,7 @@ const placed = computed<PlacedPeer[]>(() =>
 
       <!-- Name pill -->
       <span
-        class="absolute left-[16px] top-[16px] whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white shadow-sm"
+        class="presence-name absolute left-[16px] top-[16px] whitespace-nowrap rounded-full px-2 text-xs font-semibold leading-none"
         :style="{ backgroundColor: peer.color }"
       >
         {{ peer.name }}
@@ -73,9 +73,15 @@ const placed = computed<PlacedPeer[]>(() =>
 </template>
 
 <style scoped>
-/* Glide cursors between positions so movement looks live, not teleported. */
+/* Cursor positions follow live Vue Flow coordinates without decorative motion. */
 .presence-cursor {
-  transition: transform 90ms linear;
   will-change: transform;
+}
+.presence-name {
+  display: flex;
+  height: 24px;
+  align-items: center;
+  color: #141935;
+  box-shadow: none;
 }
 </style>

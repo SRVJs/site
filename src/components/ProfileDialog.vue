@@ -82,16 +82,17 @@ async function onLogout() {
 
 <template>
   <Teleport to="body">
+    <Transition name="account-modal-fade">
     <div
       v-if="props.open"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      class="account-scrim fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       @click.self="emit('close')"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
-        class="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0d0d0d]/90"
+        class="account-dialog flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0d0d0d]/90"
         @keydown.esc="emit('close')"
       >
         <!-- Tab navbar -->
@@ -131,7 +132,7 @@ async function onLogout() {
             <!-- Avatar -->
             <div class="flex items-center gap-5">
               <span
-                class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                class="profile-avatar flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
                 <img v-if="previewSrc" :src="previewSrc" :alt="fullname" class="h-full w-full object-cover" />
                 <span v-else class="i-mdi-account text-3xl" aria-hidden="true" />
@@ -191,7 +192,14 @@ async function onLogout() {
               {{ auth.error }}
             </p>
 
-            <div class="flex justify-end">
+            <div class="flex justify-end gap-2">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-white/10 dark:text-slate-200"
+                @click="emit('close')"
+              >
+                Cancel
+              </button>
               <button
                 type="submit"
                 :disabled="auth.loading"
@@ -269,5 +277,6 @@ async function onLogout() {
         </div>
       </div>
     </div>
+    </Transition>
   </Teleport>
 </template>

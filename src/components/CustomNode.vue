@@ -35,46 +35,46 @@ interface ColorStyle {
 // Excalidraw-like pastel palette (light + dark variants baked in).
 const colorStyles: Record<NodeColor, ColorStyle> = {
   slate: {
-    fill: 'bg-white dark:bg-slate-800',
-    border: 'border-slate-400 dark:border-slate-500',
-    text: 'text-slate-700 dark:text-slate-100',
-    sticky: 'bg-slate-200 text-slate-800 dark:bg-slate-300 dark:text-slate-900',
-    header: 'bg-slate-600',
+    fill: 'bg-[var(--panel-raised)]',
+    border: 'border-[var(--line)]',
+    text: 'text-[var(--text)]',
+    sticky: 'bg-[var(--panel-raised)] text-[var(--text)]',
+    header: 'bg-[var(--panel)]',
   },
   blue: {
-    fill: 'bg-sky-100 dark:bg-sky-500/20',
-    border: 'border-sky-400 dark:border-sky-400/70',
-    text: 'text-sky-900 dark:text-sky-100',
-    sticky: 'bg-sky-200 text-sky-900 dark:bg-sky-300 dark:text-sky-950',
-    header: 'bg-sky-500',
+    fill: 'bg-[var(--node-blue)]',
+    border: 'border-[var(--node-blue)]',
+    text: 'text-[var(--ground)]',
+    sticky: 'bg-[var(--node-blue)] text-[var(--ground)]',
+    header: 'bg-[var(--node-blue)]',
   },
   green: {
-    fill: 'bg-emerald-100 dark:bg-emerald-500/20',
-    border: 'border-emerald-400 dark:border-emerald-400/70',
-    text: 'text-emerald-900 dark:text-emerald-100',
-    sticky: 'bg-emerald-200 text-emerald-900 dark:bg-emerald-300 dark:text-emerald-950',
-    header: 'bg-emerald-500',
+    fill: 'bg-[var(--teal)]',
+    border: 'border-[var(--teal)]',
+    text: 'text-[var(--ground)]',
+    sticky: 'bg-[var(--teal)] text-[var(--ground)]',
+    header: 'bg-[var(--teal)]',
   },
   yellow: {
-    fill: 'bg-amber-100 dark:bg-amber-500/20',
-    border: 'border-amber-400 dark:border-amber-400/70',
-    text: 'text-amber-900 dark:text-amber-100',
-    sticky: 'bg-amber-200 text-amber-900 dark:bg-amber-300 dark:text-amber-950',
-    header: 'bg-amber-500',
+    fill: 'bg-[var(--amber)]',
+    border: 'border-[var(--amber)]',
+    text: 'text-[var(--ground)]',
+    sticky: 'bg-[var(--amber)] text-[var(--ground)]',
+    header: 'bg-[var(--amber)]',
   },
   red: {
-    fill: 'bg-rose-100 dark:bg-rose-500/20',
-    border: 'border-rose-400 dark:border-rose-400/70',
-    text: 'text-rose-900 dark:text-rose-100',
-    sticky: 'bg-rose-200 text-rose-900 dark:bg-rose-300 dark:text-rose-950',
-    header: 'bg-rose-500',
+    fill: 'bg-[var(--coral)]',
+    border: 'border-[var(--coral)]',
+    text: 'text-[var(--ground)]',
+    sticky: 'bg-[var(--coral)] text-[var(--ground)]',
+    header: 'bg-[var(--coral)]',
   },
   violet: {
-    fill: 'bg-violet-100 dark:bg-violet-500/20',
-    border: 'border-violet-400 dark:border-violet-400/70',
-    text: 'text-violet-900 dark:text-violet-100',
-    sticky: 'bg-violet-200 text-violet-900 dark:bg-violet-300 dark:text-violet-950',
-    header: 'bg-violet-500',
+    fill: 'bg-[var(--lilac)]',
+    border: 'border-[var(--lilac)]',
+    text: 'text-[var(--ground)]',
+    sticky: 'bg-[var(--lilac)] text-[var(--ground)]',
+    header: 'bg-[var(--lilac)]',
   },
 }
 
@@ -88,12 +88,12 @@ const connectable = computed(() => shape.value !== 'text' && shape.value !== 'dr
 // ---- Freehand pen stroke (the `draw` shape) ---------------------------------
 // Per-colour ink (a saturated `currentColor` for the filled stroke path).
 const INK_CLASS: Record<NodeColor, string> = {
-  slate: 'text-slate-700 dark:text-slate-200',
-  blue: 'text-sky-500 dark:text-sky-400',
-  green: 'text-emerald-500 dark:text-emerald-400',
-  yellow: 'text-amber-500 dark:text-amber-400',
-  red: 'text-rose-500 dark:text-rose-400',
-  violet: 'text-violet-500 dark:text-violet-400',
+  slate: 'text-[var(--text)]',
+  blue: 'text-[var(--node-blue)]',
+  green: 'text-[var(--teal)]',
+  yellow: 'text-[var(--amber)]',
+  red: 'text-[var(--coral)]',
+  violet: 'text-[var(--lilac)]',
 }
 const inkClass = computed(() => INK_CLASS[props.data.color])
 
@@ -529,7 +529,7 @@ onMounted(() => {
           ref="inputRef"
           v-model="draft"
           type="text"
-          class="w-full border-0 bg-transparent font-bold text-white outline-none placeholder:text-white/60"
+          class="w-full border-0 bg-transparent font-bold text-[#141935] outline-none placeholder:text-[#141935]/60"
           @keydown.enter.prevent="commitEditing"
           @keydown.esc.prevent="cancelEditing"
           @blur="onLabelBlur"

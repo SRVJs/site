@@ -8,7 +8,6 @@ import type {
   FillStyle,
   NodeColor,
   StrokeStyle,
-  StrokeWidth,
 } from '@/types/diagram'
 
 const store = useDiagramStore()
@@ -17,7 +16,6 @@ const {
   selectionColor,
   selectionFillStyle,
   selectionStrokeStyle,
-  selectionStrokeWidth,
   selectionOpacity,
   selectionCardinality,
 } = storeToRefs(store)
@@ -25,7 +23,6 @@ const {
   activeColor,
   activeFillStyle,
   activeStrokeStyle,
-  activeStrokeWidth,
   activeOpacity,
   activeCardinality,
   isSelectTool,
@@ -36,7 +33,6 @@ const {
   setColor,
   setFillStyle,
   setStrokeStyle,
-  setStrokeWidth,
   setOpacity,
   setCardinality,
   isActive,
@@ -54,8 +50,6 @@ const tools: Tool[] = [
   { key: 'diamond', label: 'Diamond', icon: 'i-mdi-rhombus-outline', shape: 'diamond', variant: 'default' },
   { key: 'sticky', label: 'Sticky note', icon: 'i-mdi-sticky-note-outline', shape: 'sticky', variant: 'default' },
   { key: 'text', label: 'Text', icon: 'i-mdi-format-text', shape: 'text', variant: 'default' },
-  { key: 'input', label: 'Input node', icon: 'i-mdi-import', shape: 'rectangle', variant: 'input' },
-  { key: 'output', label: 'Output node', icon: 'i-mdi-export', shape: 'rectangle', variant: 'output' },
 ]
 
 // ERD shapes — Chen notation stamps + a crow's-foot relational table.
@@ -63,21 +57,18 @@ const erdTools: Tool[] = [
   { key: 'entity', label: 'Entity', icon: 'i-mdi-rectangle-outline', shape: 'entity', variant: 'default' },
   { key: 'weak-entity', label: 'Weak entity', icon: 'i-mdi-checkbox-multiple-blank-outline', shape: 'weak-entity', variant: 'default' },
   { key: 'relationship', label: 'Relationship', icon: 'i-mdi-rhombus-outline', shape: 'relationship', variant: 'default' },
-  { key: 'weak-relationship', label: 'Weak relationship', icon: 'i-mdi-cards-outline', shape: 'weak-relationship', variant: 'default' },
   { key: 'attribute', label: 'Attribute', icon: 'i-mdi-ellipse-outline', shape: 'attribute', variant: 'default' },
   { key: 'key-attribute', label: 'Key attribute', icon: 'i-mdi-key-outline', shape: 'key-attribute', variant: 'default' },
-  { key: 'multivalued-attribute', label: 'Multivalued attribute', icon: 'i-mdi-checkbox-multiple-blank-circle-outline', shape: 'multivalued-attribute', variant: 'default' },
-  { key: 'derived-attribute', label: 'Derived attribute', icon: 'i-mdi-circle-double', shape: 'derived-attribute', variant: 'default' },
   { key: 'table', label: 'ERD table (crow’s-foot)', icon: 'i-mdi-table', shape: 'table', variant: 'default' },
 ]
 
 const swatches: { key: NodeColor; class: string }[] = [
-  { key: 'slate', class: 'bg-white border border-slate-300' },
-  { key: 'blue', class: 'bg-sky-300' },
-  { key: 'green', class: 'bg-emerald-300' },
-  { key: 'yellow', class: 'bg-amber-300' },
-  { key: 'red', class: 'bg-rose-300' },
-  { key: 'violet', class: 'bg-violet-300' },
+  { key: 'slate', class: 'swatch-white' },
+  { key: 'blue', class: 'swatch-blue' },
+  { key: 'green', class: 'swatch-teal' },
+  { key: 'yellow', class: 'swatch-amber' },
+  { key: 'red', class: 'swatch-coral' },
+  { key: 'violet', class: 'swatch-lilac' },
 ]
 
 // Sticky notes default to yellow (Miro-style) unless a colour was chosen.
@@ -118,19 +109,12 @@ function pickColor(color: NodeColor) {
 
 const fillOptions: { value: FillStyle; label: string; icon: string }[] = [
   { value: 'solid', label: 'Solid fill', icon: 'i-mdi-square-rounded' },
-  { value: 'transparent', label: 'Transparent', icon: 'i-mdi-square-rounded-outline' },
+  { value: 'transparent', label: 'Outline fill', icon: 'i-mdi-square-rounded-outline' },
 ]
 
 const strokeStyleOptions: { value: StrokeStyle; label: string; icon: string }[] = [
   { value: 'solid', label: 'Solid', icon: 'i-mdi-minus' },
   { value: 'dashed', label: 'Dashed', icon: 'i-mdi-dots-horizontal' },
-  { value: 'dotted', label: 'Dotted', icon: 'i-mdi-dots-grid' },
-]
-
-const strokeWidthOptions: { value: StrokeWidth; label: string; bar: string }[] = [
-  { value: 'thin', label: 'Thin', bar: 'h-[1.5px]' },
-  { value: 'medium', label: 'Medium', bar: 'h-[2.5px]' },
-  { value: 'thick', label: 'Thick', bar: 'h-[4px]' },
 ]
 
 // What the controls should display: the shared value across the current
@@ -138,9 +122,6 @@ const strokeWidthOptions: { value: StrokeWidth; label: string; bar: string }[] =
 const currentFill = computed<FillStyle>(() => selectionFillStyle.value ?? activeFillStyle.value)
 const currentStrokeStyle = computed<StrokeStyle>(
   () => selectionStrokeStyle.value ?? activeStrokeStyle.value,
-)
-const currentStrokeWidth = computed<StrokeWidth>(
-  () => selectionStrokeWidth.value ?? activeStrokeWidth.value,
 )
 const currentOpacity = computed<number>(() => selectionOpacity.value ?? activeOpacity.value)
 
@@ -154,11 +135,6 @@ function pickStrokeStyle(value: StrokeStyle) {
   if (store.selectedNodeIds.length > 0) store.updateNodeStrokeStyle(value)
 }
 
-function pickStrokeWidth(value: StrokeWidth) {
-  setStrokeWidth(value)
-  if (store.selectedNodeIds.length > 0) store.updateNodeStrokeWidth(value)
-}
-
 function onOpacityInput(event: Event) {
   const value = Number((event.target as HTMLInputElement).value)
   setOpacity(value)
@@ -170,7 +146,6 @@ function onOpacityInput(event: Event) {
 // cardinality, so the next two shapes you click are joined by that relationship.
 // If edges are already selected, it restyles them instead (Excalidraw behaviour).
 const relationshipTools: { value: EdgeCardinality; label: string; text: string }[] = [
-  { value: 'none', label: 'Plain connector', text: '→' },
   { value: 'one-to-one', label: 'One-to-one (1:1)', text: '1:1' },
   { value: 'one-to-many', label: 'One-to-many (1:N)', text: '1:N' },
   { value: 'many-to-many', label: 'Many-to-many (N:M)', text: 'N:M' },
@@ -210,7 +185,7 @@ function pickRelationship(value: EdgeCardinality) {
 
   <aside
     :class="[open ? 'flex' : 'hidden', 'sm:flex']"
-    class="pointer-events-auto absolute left-4 top-4 z-10 max-h-[calc(100dvh-7rem)] w-40 flex-col items-center gap-1.5 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200/80 bg-white/85 p-2 shadow-xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-800/85 sm:max-h-[calc(100vh-6rem)]"
+    class="node-palette pointer-events-auto absolute left-4 top-4 z-10 max-h-[calc(100dvh-7rem)] w-40 flex-col items-center gap-1.5 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200/80 bg-white/85 p-2 shadow-xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-800/85 sm:max-h-[calc(100vh-6rem)]"
   >
     <!-- Mobile: close the overlay (hidden from `sm` up). -->
     <button
@@ -227,7 +202,7 @@ function pickRelationship(value: EdgeCardinality) {
       <button
         type="button"
         title="Select & move (V)"
-        aria-label="Select tool"
+        aria-label="Select"
         class="flex h-8 w-8 items-center justify-center rounded-lg border text-lg transition-colors active:scale-95"
         :class="
           isSelectTool
@@ -242,7 +217,7 @@ function pickRelationship(value: EdgeCardinality) {
       <button
         type="button"
         title="Pen — draw freehand (P)"
-        aria-label="Pen tool"
+        aria-label="Draw"
         :aria-pressed="isDrawTool"
         class="flex h-8 w-8 items-center justify-center rounded-lg border text-lg transition-colors active:scale-95"
         :class="
@@ -258,7 +233,7 @@ function pickRelationship(value: EdgeCardinality) {
       <button
         type="button"
         title="Arrow — click a shape, then another to connect them"
-        aria-label="Arrow / connector tool"
+      aria-label="Connector"
         :aria-pressed="isConnectTool"
         class="flex h-8 w-8 items-center justify-center rounded-lg border text-lg transition-colors active:scale-95"
         :class="
@@ -274,6 +249,7 @@ function pickRelationship(value: EdgeCardinality) {
 
     <span class="my-0.5 h-px w-9 bg-slate-200 dark:bg-slate-700" />
 
+    <span class="palette-label self-start px-1 pb-0.5 text-[13px] font-medium text-slate-400">Shapes</span>
     <div class="grid grid-cols-4 justify-items-center gap-1">
       <button
         v-for="tool in tools"
@@ -296,10 +272,10 @@ function pickRelationship(value: EdgeCardinality) {
       </button>
     </div>
 
-    <!-- ERD shapes (Chen notation + crow's-foot table) -->
+    <!-- Entity relationship shapes -->
     <span class="my-1 h-px w-9 bg-slate-200 dark:bg-slate-700" />
     <span class="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-      ERD
+      Entity relationship
     </span>
 
     <div class="grid grid-cols-4 justify-items-center gap-1">
@@ -351,8 +327,8 @@ function pickRelationship(value: EdgeCardinality) {
 
     <span class="my-1 h-px w-9 bg-slate-200 dark:bg-slate-700" />
 
-    <span class="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-      {{ hasSelection ? 'Fill' : 'Color' }}
+    <span class="palette-label px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      {{ hasSelection ? 'Fill' : 'Colour' }}
     </span>
 
     <div class="grid grid-cols-3 justify-items-center gap-1.5">
@@ -362,10 +338,10 @@ function pickRelationship(value: EdgeCardinality) {
         type="button"
         :title="swatch.key"
         :aria-label="`Colour ${swatch.key}`"
-        class="h-6 w-6 rounded-full ring-offset-1 ring-offset-white transition-transform hover:scale-110 dark:ring-offset-slate-800"
+        class="h-[26px] w-[26px] rounded-full ring-offset-1 ring-offset-white dark:ring-offset-slate-800"
         :class="[
           swatch.class,
-          (selectionColor ?? activeColor) === swatch.key ? 'ring-2 ring-indigo-500' : '',
+          (selectionColor ?? activeColor) === swatch.key ? 'ring-2 ring-[var(--lilac)]' : '',
         ]"
         @click="pickColor(swatch.key)"
       />
@@ -373,7 +349,7 @@ function pickRelationship(value: EdgeCardinality) {
 
     <!-- Fill style (solid / transparent) -->
     <span class="my-1 h-px w-9 bg-slate-200 dark:bg-slate-700" />
-    <span class="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+    <span class="palette-label px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
       Fill
     </span>
     <div class="grid grid-cols-2 gap-1">
@@ -401,7 +377,7 @@ function pickRelationship(value: EdgeCardinality) {
     <span class="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
       Stroke
     </span>
-    <div class="grid grid-cols-3 gap-1">
+    <div class="grid grid-cols-2 gap-1">
       <button
         v-for="opt in strokeStyleOptions"
         :key="opt.value"
@@ -418,34 +394,6 @@ function pickRelationship(value: EdgeCardinality) {
         @click="pickStrokeStyle(opt.value)"
       >
         <span :class="opt.icon" aria-hidden="true" />
-      </button>
-    </div>
-
-    <!-- Stroke width (thin / medium / thick) -->
-    <span class="px-1 pb-0.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-      Width
-    </span>
-    <div class="grid grid-cols-3 gap-1">
-      <button
-        v-for="opt in strokeWidthOptions"
-        :key="opt.value"
-        type="button"
-        :title="opt.label"
-        :aria-label="`Stroke width ${opt.label}`"
-        :aria-pressed="currentStrokeWidth === opt.value"
-        class="flex h-6 w-6 items-center justify-center rounded-md border transition-colors"
-        :class="
-          currentStrokeWidth === opt.value
-            ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-500/40 dark:bg-indigo-500/15'
-            : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-700'
-        "
-        @click="pickStrokeWidth(opt.value)"
-      >
-        <span
-          class="w-4 rounded-sm bg-slate-600 dark:bg-slate-200"
-          :class="opt.bar"
-          aria-hidden="true"
-        />
       </button>
     </div>
 
@@ -470,14 +418,5 @@ function pickRelationship(value: EdgeCardinality) {
       </span>
     </div>
 
-    <span class="my-1 h-px w-9 bg-slate-200 dark:bg-slate-700" />
-        <a
-      href="https://elrefai.me/"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="px-1 text-center text-[10px] font-semibold leading-tight text-slate-500 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
-    >
-      Powered by elrefai99
-    </a>
   </aside>
 </template>

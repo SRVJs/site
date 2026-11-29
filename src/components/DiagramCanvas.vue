@@ -35,7 +35,7 @@ const store = useDiagramStore()
 const { nodes, edges } = storeToRefs(store)
 const { isDark } = useDarkMode()
 // Slightly dimmer dots in dark mode so they don't overpower the canvas.
-const dotColor = computed(() => (isDark.value ? '#475569' : '#cbd5e1'))
+const dotColor = computed(() => (isDark.value ? '#2B3470' : '#CBD3E1'))
 const {
   activeTool,
   activeColor,
@@ -541,7 +541,7 @@ function onMenuSelect(key: string) {
       @selection-context-menu="onSelectionContextMenu"
       @pane-context-menu="onPaneContextMenu"
     >
-      <Background :gap="22" :size="1.2" :pattern-color="dotColor" />
+      <Background :gap="24" :size="1.2" :pattern-color="dotColor" />
       <ZoomBar />
 
       <template v-if="nodes.length === 0">

@@ -78,6 +78,7 @@ async function onLogout() {
         type="button"
         :aria-expanded="menuOpen"
         aria-haspopup="menu"
+        :aria-label="user?.fullname ? `Account: ${user.fullname}` : 'Account menu'"
         :title="user?.fullname"
         class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-slate-600 shadow-sm hover:ring-2 hover:ring-indigo-400 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
         @click="menuOpen = !menuOpen"
@@ -88,7 +89,7 @@ async function onLogout() {
           :alt="user.fullname"
           class="h-full w-full object-cover"
         />
-        <span v-else class="i-mdi-account text-lg" aria-hidden="true" />
+        <span v-else class="account-initial" aria-hidden="true">{{ user?.fullname?.trim().charAt(0).toUpperCase() || 'A' }}</span>
       </button>
 
       <!-- Click-away backdrop. -->
