@@ -668,6 +668,7 @@ svg.diagram-shape,
 .account-dialog input:not([type="file"]), .account-dialog select, .account-dialog textarea { min-height: 52px; border-radius: 10px; border-color: var(--line); background: var(--ground); color: var(--text); }
 .account-dialog input:focus { border: 2px solid var(--lilac) !important; }
 .account-dialog input:focus-visible { outline-color: var(--lilac) !important; }
+.auth-dialog input:focus-visible { outline: 3px solid var(--lilac) !important; outline-offset: 2px !important; }
 .account-dialog label > span { font-size: 16px; font-weight: 600; }
 .account-dialog button { min-height: 40px; border-radius: 10px; }
 .account-dialog header > button { width: 44px; height: 44px; padding: 0; }

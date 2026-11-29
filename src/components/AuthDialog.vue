@@ -116,7 +116,7 @@ async function onSubmit() {
         role="dialog"
         aria-modal="true"
         :aria-label="title"
-        class="w-full max-w-sm rounded-2xl p-6 shadow-2xl backdrop-blur-sm bg-[#020202]"
+        class="auth-dialog w-full max-w-sm rounded-2xl p-6 shadow-2xl backdrop-blur-sm bg-[#020202]"
         @keydown.esc="emit('close')"
       >
         <div class="mb-5 flex items-start justify-between gap-4">
