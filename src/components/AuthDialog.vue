@@ -2,11 +2,13 @@
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { useGoogleAuth } from "@/composables/useGoogleAuth";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ (e: "close"): void }>();
 
 const auth = useAuthStore();
+const google = useGoogleAuth();
 const route = useRoute();
 const router = useRouter();
 
@@ -19,6 +21,8 @@ type Mode = "login" | "register" | "forgot";
 const mode = ref<Mode>("login");
 const form = reactive({ fullname: "", email: "", password: "" });
 const emailInput = ref<HTMLInputElement | null>(null);
+const googleButton = ref<HTMLElement | null>(null);
+const googleReady = ref(false);
 /** Set after a reset email is requested, so we swap the form for a confirmation. */
 const resetSent = ref(false);
 
@@ -35,17 +39,46 @@ const submitLabel = computed(() =>
   isForgot.value ? "Send reset link" : isRegister.value ? "Sign up" : "Sign in"
 );
 
+async function onGoogleCredential(credential: string) {
+  try {
+    await auth.loginWithGoogleCredential(credential);
+    onAuthSuccess();
+  } catch {
+    // Error surfaced via auth.error; keep the dialog open for a retry.
+  }
+}
+
+async function mountGoogleSignIn() {
+  googleReady.value = false;
+  if (!google.isConfigured || !googleButton.value) return;
+  try {
+    await google.init(onGoogleCredential);
+    if (!props.open || !googleButton.value) return;
+    google.renderButton(googleButton.value);
+    googleReady.value = true;
+  } catch (error) {
+    auth.error = error instanceof Error ? error.message : "Google sign-in failed to load.";
+  }
+}
+
 watch(
   () => props.open,
   (open) => {
-    if (!open) return;
+    if (!open) {
+      googleReady.value = false;
+      google.cancel(); // dismiss the One Tap card when closing
+      return;
+    }
     mode.value = "login";
     form.fullname = "";
     form.email = "";
     form.password = "";
     resetSent.value = false;
     auth.error = null;
-    nextTick(() => emailInput.value?.focus());
+    nextTick(() => {
+      emailInput.value?.focus();
+      void mountGoogleSignIn();
+    });
   }
 );
 
@@ -263,8 +296,25 @@ async function onSubmit() {
           <span class="h-px flex-1 bg-slate-700" />
         </div>
 
+        <div v-if="!isForgot && google.isConfigured" class="group relative">
+          <button
+            type="button"
+            :disabled="auth.loading || !googleReady"
+            class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-white/10 bg-[#1f1f1f] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors group-hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span class="i-logos-google-icon text-base" aria-hidden="true" />
+            Google
+          </button>
+          <div
+            ref="googleButton"
+            :class="[
+              'absolute inset-0 z-10 flex items-center justify-center opacity-0 [color-scheme:light]',
+              googleReady ? 'cursor-pointer' : 'pointer-events-none',
+            ]"
+          />
+        </div>
         <button
-          v-if="!isForgot"
+          v-else-if="!isForgot"
           type="button"
           :disabled="auth.loading"
           class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-white/10 bg-[#1f1f1f] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-60"
