@@ -26,7 +26,7 @@ You may use SRVJ if you can form a binding agreement and meet the minimum age of
 
 SRVJ is a browser-based diagram editor and whiteboard. It is under active development, so features may change or be removed. We make no promise of uninterrupted access or support.
 
-The app describes itself as free. [PLACEHOLDER: confirm whether any paid plan, billing term, or payment service exists]
+The app presents SRVJ as free. The checked-in frontend has no billing or payment flow. These terms do not describe any plan or payment service offered elsewhere.
 
 ## What must you do with your account?
 

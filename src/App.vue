@@ -42,8 +42,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <>
-    <RouterView />
-    <AnalyticsConsent />
-  </>
+  <RouterView />
+  <AnalyticsConsent />
 </template>
