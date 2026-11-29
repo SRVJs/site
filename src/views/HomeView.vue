@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSeo } from '@/composables/useSeo'
 import { useAppFonts } from '@/composables/useAppFonts'

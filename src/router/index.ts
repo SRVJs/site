@@ -20,6 +20,12 @@ export const routes: RouteRecordRaw[] = [
     meta: {},
   },
   {
+    path: '/free',
+    name: 'free',
+    component: () => import('@/views/FreeView.vue'),
+    meta: {},
+  },
+  {
     path: '/projects',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
