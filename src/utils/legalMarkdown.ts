@@ -6,6 +6,7 @@ function escapeHtml(value: string): string {
 
 function inline(value: string): string {
   let html = escapeHtml(value)
+  html = html.replace(/(\[PLACEHOLDER[^\]]*\])/g, '<mark class="legal-placeholder">$1</mark>')
   html = html.replace(/`([^`]+)`/g, '<code>$1</code>')
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, label: string, href: string) => {
     const safeHref = href.startsWith('/') || href.startsWith('https://') || href.startsWith('mailto:') ? href : '#'

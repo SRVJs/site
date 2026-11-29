@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useNotifications } from '@/composables/useNotifications'
+import AnalyticsConsent from '@/components/AnalyticsConsent.vue'
 
 /**
  * App-wide notification stream lifecycle. The SSE feed (`/notification/stream`)
@@ -41,5 +42,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <RouterView />
+  <>
+    <RouterView />
+    <AnalyticsConsent />
+  </>
 </template>

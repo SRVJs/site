@@ -32,7 +32,8 @@ export const createApp = ViteSSG(
     if (isClient) {
       // Vercel Web Analytics — browser-only (uses `window`), so behind the
       // `isClient` guard to stay out of the SSG Node render pass.
-      injectAnalytics()
+      if (localStorage.getItem('srvj:analytics-consent') === 'accepted') injectAnalytics()
+      window.addEventListener('srvj:analytics-consent', () => injectAnalytics(), { once: true })
 
       router.beforeEach(async (to) => {
         const auth = useAuthStore(pinia)
