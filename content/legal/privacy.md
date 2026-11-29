@@ -20,7 +20,7 @@ lastUpdated: "2026-11-29"
 
 ## Who runs SRVJ?
 
-SRVJ is operated by [PLACEHOLDER: legal name or individual operator]. Contact the privacy team at [PLACEHOLDER: privacy contact email].
+The legal name of the SRVJ operator and a privacy contact email are not provided in this repository.
 
 ## What information do we collect?
 
