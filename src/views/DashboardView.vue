@@ -24,6 +24,7 @@ const { init: initDarkMode, setForcedTheme } = useDarkMode()
 const searchInput = ref('')
 const dialogMode = ref<'edit' | 'invite' | 'delete' | null>(null)
 const selectedProject = ref<Project | null>(null)
+const openActionsFor = ref<string | null>(null)
 const formBusy = ref(false)
 const successMessage = ref('')
 const dialogError = ref('')
@@ -69,6 +70,7 @@ function formatDate(value?: string) {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString()
 }
 function openProjectDialog(project: Project, mode: 'edit' | 'invite' | 'delete') {
+  openActionsFor.value = null
   selectedProject.value = project
   dialogMode.value = mode
   successMessage.value = ''
@@ -81,6 +83,9 @@ function openProjectDialog(project: Project, mode: 'edit' | 'invite' | 'delete')
     inviteForm.email = ''
     inviteForm.role = 'EDITOR'
   }
+}
+function toggleProjectActions(projectId: string) {
+  openActionsFor.value = openActionsFor.value === projectId ? null : projectId
 }
 function closeProjectDialog() {
   if (!formBusy.value) dialogMode.value = null
@@ -156,7 +161,7 @@ async function confirmDeleteProject() {
         {{ search ? `No projects match “${search}”.` : 'No projects yet.' }}
       </div>
       <ul v-else class="projects-grid">
-        <li v-for="(project, index) in list" :key="project.id" class="project-card">
+        <li v-for="(project, index) in list" :key="project.id" class="project-card" :class="{ 'project-card-menu-open': openActionsFor === project.site_id }">
           <button type="button" class="project-card-open" :aria-label="`Open ${project.title}`" @click="openProject(project)">
             <span class="project-folder" :class="`tint-${index % 3}`"><span class="i-mdi-folder-outline" aria-hidden="true" /></span>
             <span class="project-name">{{ project.title }}</span>
@@ -166,10 +171,13 @@ async function confirmDeleteProject() {
               <span v-if="project.updatedAt">{{ formatDate(project.updatedAt) }}</span>
             </span>
           </button>
-          <div class="project-card-actions" :aria-label="`${project.title} actions`">
-            <button type="button" @click="openProjectDialog(project, 'edit')"><span class="i-mdi-pencil-outline" aria-hidden="true" />Edit</button>
-            <button type="button" @click="openProjectDialog(project, 'invite')"><span class="i-mdi-account-plus-outline" aria-hidden="true" />Invite</button>
-            <button type="button" class="delete-action" @click="openProjectDialog(project, 'delete')"><span class="i-mdi-trash-can-outline" aria-hidden="true" />Delete</button>
+          <div class="project-card-menu" @click.stop>
+            <button type="button" class="project-menu-trigger" :aria-label="`${project.title} actions`" aria-haspopup="true" :aria-expanded="openActionsFor === project.site_id" @click="toggleProjectActions(project.site_id)"><span class="i-mdi-dots-vertical" aria-hidden="true" /></button>
+            <div v-if="openActionsFor === project.site_id" class="project-menu-popover" role="group" :aria-label="`${project.title} actions`">
+              <button type="button" @click="openProjectDialog(project, 'edit')"><span class="i-mdi-pencil-outline" aria-hidden="true" />Edit</button>
+              <button type="button" @click="openProjectDialog(project, 'invite')"><span class="i-mdi-account-plus-outline" aria-hidden="true" />Invite</button>
+              <button type="button" class="delete-action" @click="openProjectDialog(project, 'delete')"><span class="i-mdi-trash-can-outline" aria-hidden="true" />Delete</button>
+            </div>
           </div>
         </li>
       </ul>
